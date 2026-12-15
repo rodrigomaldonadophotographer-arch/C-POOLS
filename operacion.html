@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071b2b">
 <meta name="description" content="Demostración de operación multi-sucursal para C&C Albercas y Más.">
-<title>Operación | C&C Albercas y Más</title><link rel="icon" href="images/icon-192.png" type="image/png"><link rel="stylesheet" href="css/operacion.css?v=1">
+<title>Operación | C&C Albercas y Más</title><link rel="icon" href="images/icon-192.png" type="image/png"><link rel="stylesheet" href="css/operacion.css?v=2">
 </head>
 <body>
 <div class="demo-banner"><span></span> ENTORNO DE DEMOSTRACIÓN · DATOS FICTICIOS · SIN INICIO DE SESIÓN</div>
@@ -19,6 +19,9 @@
 <button data-view="catalogo"><span>◫</span> Catálogo y edición</button>
 <button data-view="promociones"><span>％</span> Promociones</button>
 <button data-view="servicios"><span>◷</span> Servicios programados</button>
+<button data-view="pedidos"><span>▣</span> Pedidos</button>
+<button data-view="presupuestos"><span>▤</span> Presupuestos</button>
+<button data-view="comunicaciones"><span>✉</span> WhatsApp y correo</button>
 <button data-view="sucursales"><span>⌖</span> Sucursales</button>
 <button data-view="movimientos"><span>↗</span> Historial</button>
 </nav>
@@ -134,6 +137,64 @@
 </div>
 <p class="form-note">Usa solamente datos ficticios durante la evaluación. No se envían avisos ni se agenda personal real.</p>
 </section>
+
+<section class="view" data-panel="pedidos" hidden>
+<div class="module-intro"><div><p class="eyebrow">SEGUIMIENTO COMERCIAL</p><h2>Pedidos</h2><p class="muted-copy">Registra solicitudes de clientes y sigue su avance desde recibido hasta entregado.</p></div><div class="module-tag">PEDIDOS Y ATENCIÓN</div></div>
+<div class="content-grid">
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">NUEVO PEDIDO</p><h3>Registrar solicitud</h3></div></div>
+<form id="orderForm" class="form-grid">
+<label class="span-2">Pedido o solicitud<input id="orderTitle" maxlength="100" required placeholder="Ej. Equipo de filtración para alberca"></label>
+<label>Tipo<select id="orderType"><option>Producto</option><option>Servicio</option><option>Instalación</option><option>Reparación</option><option>Otro</option></select></label>
+<label>Sucursal responsable<select id="orderBranch" required></select></label>
+<label>Cliente de muestra<input id="orderClient" maxlength="80" required placeholder="Nombre del cliente"></label>
+<label>Teléfono / WhatsApp<input id="orderPhone" maxlength="25" placeholder="Dato ficticio"></label>
+<label>Fecha solicitada<input id="orderDate" type="date"></label>
+<label class="span-2">Detalles<input id="orderDetails" maxlength="220" placeholder="Medidas, características o indicaciones"></label>
+<button class="primary-button span-2" type="submit">Guardar pedido de prueba</button>
+</form></article>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">CONTROL DE SOLICITUDES</p><h3>Pedidos registrados</h3></div><span id="orderCount" class="count-pill">0</span></div><div id="orderList" class="product-list"></div></article>
+</div>
+<p class="form-note">Los pedidos se guardan en esta demostración local. No se notifican sucursales ni clientes reales.</p>
+</section>
+
+<section class="view" data-panel="presupuestos" hidden>
+<div class="module-intro"><div><p class="eyebrow">COTIZACIÓN COMERCIAL</p><h2>Presupuestos</h2><p class="muted-copy">Arma una cotización con productos o servicios del catálogo y revisa cómo se presentaría al cliente.</p></div><div class="module-tag">COTIZACIONES</div></div>
+<div class="content-grid">
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">NUEVO PRESUPUESTO</p><h3>Preparar cotización</h3></div></div>
+<form id="quoteForm" class="form-grid">
+<label class="span-2">Nombre del cliente<input id="quoteClient" maxlength="80" required placeholder="Cliente de muestra"></label>
+<label>Correo del cliente<input id="quoteEmail" type="email" maxlength="120" placeholder="cliente@ejemplo.com"></label>
+<label>WhatsApp del cliente<input id="quotePhone" maxlength="25" placeholder="Número de muestra"></label>
+<label>Sucursal<select id="quoteBranch" required></select></label>
+<label>Producto o servicio<select id="quoteProduct" required></select></label>
+<label>Cantidad<input id="quoteQty" type="number" min="1" step="1" value="1" required></label>
+<label>Descuento (%)<input id="quoteDiscount" type="number" min="0" max="100" step="0.5" value="0"></label>
+<label class="span-2">Notas y condiciones<input id="quoteNotes" maxlength="220" placeholder="Vigencia, instalación, tiempos de entrega…"></label>
+<div class="sale-estimate span-2"><span>Total estimado</span><strong id="quoteEstimate">$0</strong></div>
+<button class="primary-button span-2" type="submit">Guardar presupuesto de prueba</button>
+</form></article>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">COTIZACIONES CREADAS</p><h3>Presupuestos recientes</h3></div><span id="quoteCount" class="count-pill">0</span></div><div id="quoteList" class="product-list"></div></article>
+</div>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">VISTA PREVIA</p><h3>Así recibiría el cliente su presupuesto</h3></div></div><div id="quotePreview" class="preview-paper"><p class="empty-row">Crea un presupuesto y selecciona “Ver envío” para revisar el correo y WhatsApp.</p></div></article>
+<p class="form-note">El presupuesto es ilustrativo. No es factura, no compromete inventario y no se envía automáticamente.</p>
+</section>
+
+<section class="view" data-panel="comunicaciones" hidden>
+<div class="module-intro"><div><p class="eyebrow">CONFIGURACIÓN COMERCIAL</p><h2>WhatsApp y correo</h2><p class="muted-copy">Explora cómo se personalizarían los mensajes y cómo llegaría un presupuesto por correo.</p></div><div class="module-tag">COMUNICACIONES</div></div>
+<div class="content-grid">
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">WHATSAPP</p><h3>Mensaje para clientes</h3></div></div>
+<form id="communicationForm" class="form-grid">
+<label class="span-2">Número de WhatsApp de la empresa<input id="configWhatsapp" maxlength="25" placeholder="Se configura al contratar"></label>
+<label class="span-2">Plantilla de mensaje<textarea id="configWhatsappTemplate" rows="4" maxlength="500" placeholder="Hola {cliente}, te compartimos el presupuesto {folio} por {total}."></textarea></label>
+<label class="span-2">Correo que aparecería como remitente<input id="configEmailFrom" maxlength="120" placeholder="ventas@empresa.com"></label>
+<label class="span-2">Correo para respuestas<input id="configEmailReply" type="email" maxlength="120" placeholder="cotizaciones@empresa.com"></label>
+<label class="span-2">Asunto del correo<input id="configEmailSubject" maxlength="140" placeholder="Presupuesto {folio} | C&C Albercas y Más"></label>
+<button class="primary-button span-2" type="submit">Guardar configuración de muestra</button>
+</form><p class="form-note">Estos campos no conectan una cuenta ni habilitan envíos. Los datos quedan guardados solo en este navegador.</p></article>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">SIMULACIÓN</p><h3>Vista previa de los mensajes</h3></div></div><div id="communicationPreview" class="preview-paper"><p class="empty-row">Primero crea un presupuesto para ver un ejemplo completo.</p></div></article>
+</div>
+</section>
+
 <section class="view" data-panel="sucursales" hidden>
 <div class="module-intro"><div><p class="eyebrow">ESTRUCTURA DEL NEGOCIO</p><h2>Sucursales</h2><p class="muted-copy">Visualiza las ubicaciones de ejemplo y agrega otra para comprobar el modelo multi-sucursal.</p></div><div class="module-tag">ADMINISTRACIÓN CENTRAL</div></div>
 <div class="content-grid">
@@ -150,5 +211,5 @@
 </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/operacion-demo.js?v=1"></script>
+<script src="js/operacion-demo.js?v=2"></script>
 </body></html>
