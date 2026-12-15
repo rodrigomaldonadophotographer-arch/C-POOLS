@@ -1,13 +1,13 @@
-const CACHE = 'cc-albercas-v3';
+const CACHE = 'cc-albercas-v4';
 const CORE_FILES = [
   './',
   './index.html',
   './admin.html',
-  './css/styles.css?v=3',
+  './css/styles.css?v=4',
   './css/admin.css',
-  './js/app.js?v=3',
-  './js/ambiente.js?v=3',
-  './js/galeria.js?v=3',
+  './js/app.js?v=4',
+  './js/ambiente.js?v=4',
+  './js/galeria.js?v=4',
   './js/admin.js',
   './js/supabase-config.js',
   './manifest.webmanifest',
