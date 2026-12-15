@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071b2b">
+<meta name="description" content="Demostración de operación multi-sucursal para C&C Albercas y Más.">
+<title>Operación | C&C Albercas y Más</title><link rel="icon" href="images/icon-192.png" type="image/png"><link rel="stylesheet" href="css/operacion.css?v=1">
+</head>
+<body>
+<div class="demo-banner"><span></span> ENTORNO DE DEMOSTRACIÓN · DATOS FICTICIOS · SIN INICIO DE SESIÓN</div>
+<div class="app-layout">
+<aside class="sidebar" id="sidebar">
+<a class="app-brand" href="index.html"><img src="images/logo-cc.png" alt="C&C Albercas y Más"></a>
+<div class="sidebar-caption">CENTRO DE OPERACIONES</div>
+<nav class="side-nav" aria-label="Módulos de demostración">
+<button data-view="resumen" class="active"><span>▦</span> Resumen</button>
+<button data-view="caja"><span>▣</span> Multicaja</button>
+<button data-view="inventario"><span>▤</span> Multiinventario</button>
+<button data-view="traspasos"><span>⇄</span> Traspasos</button>
+<button data-view="catalogo"><span>◫</span> Catálogo y edición</button>
+<button data-view="sucursales"><span>⌖</span> Sucursales</button>
+<button data-view="movimientos"><span>↗</span> Historial</button>
+</nav>
+<div class="sidebar-bottom"><div class="demo-profile"><span class="profile-dot">CC</span><div><b>Usuario de prueba</b><small>Acceso abierto de evaluación</small></div></div><a href="index.html" class="back-site">← Regresar al sitio público</a></div>
+</aside>
+<main class="main-area">
+<header class="topbar">
+<button class="mobile-menu" id="mobileMenu" aria-label="Abrir navegación" aria-expanded="false">☰</button>
+<div class="top-title"><small id="modeLabel">DEMOSTRACIÓN ADMINISTRATIVA</small><h1 id="pageTitle">Resumen general</h1></div>
+<div class="top-actions"><label class="branch-context">Sucursal activa<select id="globalBranch"></select></label><button class="reset-button" data-action="reset">Reiniciar demo</button></div>
+</header>
+<div class="demo-warning"><b>Modo de prueba.</b> Puedes registrar ventas, entradas, traspasos y editar el catálogo. Los cambios se guardan solamente en este navegador y no se comparten con otros dispositivos. No captures información real.</div>
+
+<section class="view active" data-panel="resumen">
+<div class="welcome-row"><div><p class="eyebrow">VISTA GENERAL</p><h2>Una sola operación.<br><em>Todas las sucursales.</em></h2></div><p class="muted-copy">Consulta el estado de las cajas, el inventario y los movimientos de cada ubicación desde un solo tablero.</p></div>
+<div class="metric-grid">
+<article class="metric"><span>SUCURSALES ACTIVAS</span><strong id="metricBranches">0</strong><small>Ubicaciones de muestra</small></article>
+<article class="metric"><span>ARTÍCULOS EN INVENTARIO</span><strong id="metricStock">0</strong><small>Unidades en todas las ubicaciones</small></article>
+<article class="metric"><span>CAJAS ABIERTAS</span><strong id="metricCash">0</strong><small>Sesiones activas</small></article>
+<article class="metric"><span>VENTAS DE HOY</span><strong id="metricSales">$0</strong><small id="metricSalesCount">0 operaciones</small></article>
+</div>
+<div class="content-grid">
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">MULTICAJA</p><h3>Estado por sucursal</h3></div><button class="link-button" data-view="caja">Abrir cajas ↗</button></div><div id="cashOverview" class="cash-overview"></div></article>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">ACTIVIDAD</p><h3>Movimientos recientes</h3></div><button class="link-button" data-view="movimientos">Ver historial ↗</button></div><div id="recentActivity" class="activity-list"></div></article>
+</div>
+<article class="panel-card stock-overview"><div class="panel-heading"><div><p class="eyebrow">MULTIINVENTARIO</p><h3>Existencias por ubicación</h3></div><button class="link-button" data-view="inventario">Consultar inventario ↗</button></div><div id="branchStock" class="branch-stock"></div></article>
+</section>
+
+<section class="view" data-panel="caja" hidden>
+<div class="module-intro"><div><p class="eyebrow">OPERACIÓN POR SUCURSAL</p><h2>Multicaja</h2><p class="muted-copy">Abre una caja por ubicación, registra ventas y consulta el corte de cada turno.</p></div><div class="module-tag">CAJAS INDEPENDIENTES</div></div>
+<div class="content-grid cash-grid">
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">SESIÓN ACTUAL</p><h3 id="cashBranchTitle">Caja de sucursal</h3></div><span id="cashStatus" class="status-pill">SIN ABRIR</span></div>
+<div id="cashClosedState" class="empty-state"><b>No hay una caja abierta en esta sucursal.</b><p>Ingresa un fondo inicial ficticio para comenzar a probar ventas.</p><form id="openCashForm" class="inline-form"><label>Fondo inicial<input type="number" id="openingAmount" min="0" step="0.01" value="1000" required></label><button class="primary-button" type="submit">Abrir caja</button></form></div>
+<div id="cashOpenState" hidden><div class="cash-balance"><span>Fondo inicial</span><strong id="cashOpening">$0</strong><span>Ventas registradas</span><strong id="cashTotal">$0</strong></div><div class="cash-breakdown" id="cashBreakdown"></div><button class="danger-button" data-action="close-cash">Realizar corte y cerrar caja</button></div>
+</article>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">NUEVA OPERACIÓN</p><h3>Registrar venta</h3></div><span class="subtle-tag">PRUEBA</span></div>
+<form id="saleForm" class="form-grid">
+<label class="span-2">Producto o servicio<select id="saleProduct" required></select></label>
+<label>Cantidad<input id="saleQty" type="number" min="1" step="1" value="1" required></label>
+<label>Forma de pago<select id="salePayment"><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option><option value="transferencia">Transferencia</option></select></label>
+<div class="sale-estimate span-2"><span>Total de la operación</span><strong id="saleEstimate">$0</strong></div>
+<button class="primary-button span-2" type="submit">Registrar venta de prueba</button>
+</form><p class="form-note">Los precios y artículos son ilustrativos. Los servicios no descuentan existencias.</p>
+</article>
+</div>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">CORTE POR SUCURSAL</p><h3>Historial de cajas</h3></div></div><div class="table-wrap"><table><thead><tr><th>Sucursal</th><th>Estado</th><th>Fondo</th><th>Ventas</th><th>Abierta / cerrada</th></tr></thead><tbody id="cashHistory"></tbody></table></div></article>
+</section>
+
+<section class="view" data-panel="inventario" hidden>
+<div class="module-intro"><div><p class="eyebrow">EXISTENCIAS POR UBICACIÓN</p><h2>Multiinventario</h2><p class="muted-copy">Consulta las existencias de cada sucursal y registra entradas o ajustes.</p></div><div class="module-tag">ALMACÉN + SUCURSALES</div></div>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">INVENTARIO ACTUAL</p><h3 id="inventoryTitle">Existencias</h3></div><label class="compact-select">Ver ubicación<select id="inventoryBranch"></select></label></div><div class="table-wrap"><table><thead><tr><th>Artículo</th><th>Categoría</th><th>Existencia</th><th>Precio muestra</th><th>Estado</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></article>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">ENTRADAS Y AJUSTES</p><h3>Actualizar existencias</h3></div></div>
+<form id="entryForm" class="form-grid"><label>Artículo<select id="entryProduct" required></select></label><label>Tipo<select id="entryType"><option value="entrada">Entrada</option><option value="ajuste">Ajuste (establecer cantidad)</option></select></label><label>Cantidad<input id="entryQty" type="number" min="0" step="1" required></label><label>Observación<input id="entryNote" maxlength="120" placeholder="Recepción de mercancía"></label><button class="primary-button span-2" type="submit">Guardar movimiento</button></form>
+</article>
+</section>
+
+<section class="view" data-panel="traspasos" hidden>
+<div class="module-intro"><div><p class="eyebrow">MOVIMIENTO ENTRE UBICACIONES</p><h2>Traspasos</h2><p class="muted-copy">Envía artículos desde el almacén central o una sucursal hacia otra ubicación.</p></div><div class="module-tag">RASTREO DE ORIGEN Y DESTINO</div></div>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">NUEVO TRASPASO</p><h3>Transferir inventario</h3></div></div>
+<form id="transferForm" class="form-grid"><label>Origen<select id="transferFrom" required></select></label><label>Destino<select id="transferTo" required></select></label><label>Artículo<select id="transferProduct" required></select></label><label>Cantidad<input id="transferQty" type="number" min="1" step="1" required></label><label class="span-2">Observaciones<input id="transferNote" maxlength="150" placeholder="Motivo o referencia del traslado"></label><button class="primary-button span-2" type="submit">Confirmar traspaso de prueba</button></form>
+</article>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">TRAZABILIDAD</p><h3>Traspasos recientes</h3></div></div><div id="transferHistory" class="activity-list"></div></article>
+</section>
+
+<section class="view" data-panel="catalogo" hidden>
+<div class="module-intro"><div><p class="eyebrow">CONTENIDO COMERCIAL</p><h2>Catálogo y edición</h2><p class="muted-copy">Agrega, modifica o desactiva artículos y servicios de muestra.</p></div><div class="module-tag">EDICIÓN DE CATÁLOGO</div></div>
+<div class="content-grid catalog-grid">
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">EDITOR</p><h3 id="productFormTitle">Agregar artículo</h3></div></div>
+<form id="productForm" class="form-grid"><input type="hidden" id="productId">
+<label class="span-2">Nombre<input id="productName" maxlength="90" required placeholder="Nombre del artículo o servicio"></label>
+<label>Tipo<select id="productType"><option value="producto">Producto</option><option value="servicio">Servicio</option></select></label>
+<label>Categoría<input id="productCategory" maxlength="50" required placeholder="Bombas, mantenimiento…"></label>
+<label>Precio de muestra<input id="productPrice" type="number" min="0" step="0.01" required></label>
+<label>Clave opcional<input id="productCode" maxlength="30" placeholder="CC-001"></label>
+<div class="form-actions span-2"><button class="primary-button" type="submit">Guardar artículo</button><button class="secondary-button" type="button" id="clearProductForm">Limpiar</button></div>
+</form><p class="form-note">Al crear un producto nuevo se agrega con existencia cero en cada ubicación.</p>
+</article>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">PUBLICACIÓN DE MUESTRA</p><h3>Artículos registrados</h3></div><span id="productCount" class="count-pill">0</span></div><div id="productList" class="product-list"></div></article>
+</div>
+</section>
+
+<section class="view" data-panel="sucursales" hidden>
+<div class="module-intro"><div><p class="eyebrow">ESTRUCTURA DEL NEGOCIO</p><h2>Sucursales</h2><p class="muted-copy">Visualiza las ubicaciones de ejemplo y agrega otra para comprobar el modelo multi-sucursal.</p></div><div class="module-tag">ADMINISTRACIÓN CENTRAL</div></div>
+<div class="content-grid">
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">AGREGAR UBICACIÓN</p><h3>Nueva sucursal</h3></div></div><form id="branchForm" class="form-grid"><label class="span-2">Nombre<input id="branchName" maxlength="80" required placeholder="Sucursal Norte"></label><label class="span-2">Ciudad o dirección<input id="branchLocation" maxlength="120" placeholder="Puerto Vallarta"></label><button class="primary-button span-2" type="submit">Agregar sucursal de prueba</button></form></article>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">UBICACIONES</p><h3>Mapa de operación</h3></div><span id="branchCount" class="count-pill">0</span></div><div id="branchList" class="branch-list"></div></article>
+</div>
+</section>
+
+<section class="view" data-panel="movimientos" hidden>
+<div class="module-intro"><div><p class="eyebrow">TRAZABILIDAD</p><h2>Historial de movimientos</h2><p class="muted-copy">Consulta entradas, salidas por venta, ajustes y traspasos de todas las ubicaciones.</p></div><div class="module-tag">REGISTRO DE OPERACIONES</div></div>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">TODAS LAS SUCURSALES</p><h3>Actividad registrada</h3></div><label class="compact-select">Filtrar<select id="movementFilter"><option value="todos">Todos los movimientos</option><option value="venta">Ventas</option><option value="entrada">Entradas</option><option value="ajuste">Ajustes</option><option value="traspaso">Traspasos</option></select></label></div><div class="table-wrap"><table><thead><tr><th>Fecha y hora</th><th>Movimiento</th><th>Artículo</th><th>Ubicación</th><th>Cantidad</th><th>Observación</th></tr></thead><tbody id="movementRows"></tbody></table></div></article>
+</section>
+<footer class="app-footer">C&amp;C ALBERCAS Y MÁS · PROTOTIPO DE EVALUACIÓN · <a href="index.html">Sitio público</a></footer>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/operacion-demo.js?v=1"></script>
+</body></html>
