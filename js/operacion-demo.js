@@ -3,7 +3,7 @@
 const KEY="cc_pools_demo_clean_v1";
 const money=n=>new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:2}).format(Number(n||0));
 const stamp=v=>new Intl.DateTimeFormat("es-MX",{dateStyle:"short",timeStyle:"short"}).format(new Date(v));
-const day=()=>new Date().toISOString().slice(0,10);
+const day=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const makeId=p=>p+"_"+(crypto.randomUUID?crypto.randomUUID().slice(0,8):Date.now().toString(36));
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
