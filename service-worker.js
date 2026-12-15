@@ -1,9 +1,10 @@
-const CACHE = 'cc-albercas-v4';
+const CACHE = 'cc-albercas-v5';
 const CORE_FILES = [
   './',
   './index.html',
   './admin.html',
-  './css/styles.css?v=4',
+  './personal.html',
+  './css/styles.css?v=5',
   './css/admin.css',
   './js/app.js?v=4',
   './js/ambiente.js?v=4',
