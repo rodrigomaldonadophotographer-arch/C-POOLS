@@ -28,14 +28,14 @@
       <details class="nav-group">
         <summary>Operación <span aria-hidden="true">⌄</span></summary>
         <div class="nav-submenu">
-          <a href="#modulo-caja">Cajas por sucursal</a>
-          <a href="#modulo-inventario">Inventarios</a>
-          <a href="#modulo-edicion">Edición de catálogo</a>
-          <a href="#modulo-administracion">Control de sucursales</a>
+          <a href="operacion.html#caja">Cajas por sucursal</a>
+          <a href="operacion.html#inventario">Inventarios</a>
+          <a href="operacion.html#catalogo">Edición de catálogo</a>
+          <a href="operacion.html#sucursales">Control de sucursales</a>
         </div>
       </details>
-      <a class="nav-login" href="personal.html">Iniciar sesión</a>
-      <a class="nav-admin" href="admin.html">Administración <span>↗</span></a>
+      <a class="nav-login" href="operacion.html?modo=personal#caja">Iniciar sesión</a>
+      <a class="nav-admin" href="operacion.html?modo=administracion#resumen">Administración <span>↗</span></a>
     </nav>
   </header>
 
@@ -170,9 +170,8 @@
   </dialog>
 
   <button class="sound-button" id="soundToggle" type="button" aria-pressed="false" aria-label="Activar ambiente"><span>♫</span><b>Ambiente</b><small>APAGADO</small></button>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js"></script>
-  <script src="js/app.js?v=4"></script>
+  <!-- Supabase se conectará al proyecto dedicado de C&C después de su autorización. -->
+  <script src="js/app.js?v=5"></script>
   <script src="js/ambiente.js?v=4"></script>
   <script src="js/galeria.js?v=4"></script>
 </body>
