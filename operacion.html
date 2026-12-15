@@ -17,6 +17,7 @@
 <button data-view="inventario"><span>▤</span> Multiinventario</button>
 <button data-view="traspasos"><span>⇄</span> Traspasos</button>
 <button data-view="catalogo"><span>◫</span> Catálogo y edición</button>
+<button data-view="promociones"><span>％</span> Promociones</button>
 <button data-view="sucursales"><span>⌖</span> Sucursales</button>
 <button data-view="movimientos"><span>↗</span> Historial</button>
 </nav>
@@ -98,6 +99,23 @@
 </div>
 </section>
 
+<section class="view" data-panel="promociones" hidden>
+<div class="module-intro"><div><p class="eyebrow">CAMPAÑAS COMERCIALES</p><h2>Promociones</h2><p class="muted-copy">Crea ofertas de muestra, define vigencia y activa o pausa su publicación.</p></div><div class="module-tag">GESTIÓN DE PROMOCIONES</div></div>
+<div class="content-grid">
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">EDITOR</p><h3>Nueva promoción</h3></div></div>
+<form id="promotionForm" class="form-grid">
+<label class="span-2">Nombre de la promoción<input id="promotionName" maxlength="80" required placeholder="Mantenimiento de temporada"></label>
+<label class="span-2">Descripción<input id="promotionDescription" maxlength="180" placeholder="Describe brevemente la oferta"></label>
+<label>Tipo de descuento<select id="promotionType"><option value="porcentaje">Porcentaje</option><option value="monto">Monto fijo</option></select></label>
+<label>Descuento<input id="promotionValue" type="number" min="0.01" step="0.01" required></label>
+<label>Inicio<input id="promotionStart" type="date"></label>
+<label>Fin<input id="promotionEnd" type="date"></label>
+<button class="primary-button span-2" type="submit">Guardar promoción de prueba</button>
+</form></article>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">CAMPAÑAS REGISTRADAS</p><h3>Promociones disponibles</h3></div><span id="promotionCount" class="count-pill">0</span></div><div id="promotionList" class="product-list"></div></article>
+</div>
+<p class="form-note">Las promociones son de demostración y no aplican descuentos automáticamente a una venta.</p>
+</section>
 <section class="view" data-panel="sucursales" hidden>
 <div class="module-intro"><div><p class="eyebrow">ESTRUCTURA DEL NEGOCIO</p><h2>Sucursales</h2><p class="muted-copy">Visualiza las ubicaciones de ejemplo y agrega otra para comprobar el modelo multi-sucursal.</p></div><div class="module-tag">ADMINISTRACIÓN CENTRAL</div></div>
 <div class="content-grid">
