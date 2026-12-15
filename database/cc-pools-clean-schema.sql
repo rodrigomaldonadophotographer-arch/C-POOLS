@@ -44,10 +44,11 @@ create table if not exists public.cc_permisos (
  descripcion text not null
 );
 create table if not exists public.cc_usuario_roles (
+ id uuid primary key default gen_random_uuid(),
  usuario_id uuid not null references public.cc_usuarios(id) on delete cascade,
  rol_id uuid not null references public.cc_roles(id) on delete cascade,
  sucursal_id uuid references public.cc_sucursales(id) on delete cascade,
- primary key(usuario_id,rol_id,sucursal_id)
+ unique nulls not distinct (usuario_id,rol_id,sucursal_id)
 );
 create table if not exists public.cc_rol_permisos (
  rol_id uuid not null references public.cc_roles(id) on delete cascade,
@@ -174,6 +175,23 @@ create table if not exists public.cc_servicios_programados (
  asignado_a uuid references public.cc_usuarios(id) on delete set null,
  creado_en timestamptz not null default now()
 );
+
+insert into public.cc_permisos(codigo,descripcion) values
+ ('ver_resumen','Consultar el tablero general'),
+ ('abrir_caja','Abrir una caja de sucursal'),
+ ('registrar_ventas','Registrar ventas y pagos'),
+ ('cerrar_caja','Realizar corte y cierre de caja'),
+ ('ver_inventario','Consultar existencias'),
+ ('gestionar_inventario','Registrar entradas y ajustes'),
+ ('realizar_traspasos','Mover existencias entre sucursales'),
+ ('gestionar_catalogo','Crear y editar productos y servicios'),
+ ('gestionar_promociones','Crear y activar promociones'),
+ ('gestionar_servicios','Administrar servicios programados'),
+ ('ver_historial','Consultar movimientos e historial'),
+ ('gestionar_sucursales','Crear y editar sucursales'),
+ ('gestionar_usuarios','Administrar usuarios y roles'),
+ ('gestionar_configuracion','Modificar configuraciones del negocio')
+on conflict (codigo) do nothing;
 
 create index if not exists cc_sucursales_negocio_idx on public.cc_sucursales(negocio_id);
 create index if not exists cc_catalogo_negocio_activo_idx on public.cc_catalogo(negocio_id,activo);
