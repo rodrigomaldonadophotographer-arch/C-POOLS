@@ -85,7 +85,7 @@ function renderProducts(items) {
   }).join('');
   productGrid.querySelectorAll('[data-product]').forEach(button => button.addEventListener('click', () => {
     const item = displayedProducts.find(product => (product.slug || product.name) === button.dataset.product);
-    openDialog('FICHA DE REFERENCIA', item ? item.name : 'Equipo de alberca', button.dataset.detail || '', 'Modelos, precio y disponibilidad por confirmar');
+    openDialog('FICHA DE REFERENCIA', item ? item.name : 'Equipo de alberca', button.dataset.detail || '', 'Modelos, precio y disponibilidad por confirmar.');
   }));
   applyFilter('Todos');
 }
@@ -122,7 +122,21 @@ function closeDialog() {
 
 document.addEventListener('click', event => {
   if (!event.target.closest('.open-contact')) return;
-  openDialog('CONTACTO DE MUESTRA', 'Hablemos de tu proyecto', 'Aquí se configurarán los botones de contacto y cotización cuando la empresa apruebe el diseño.', 'Los datos de contacto se agregan en la versión final');
+  openDialog('SOLICITUD DE INFORMACIÓN', 'Hablemos de tu proyecto', 'Completa tus datos. Se preparará un correo para el equipo de C&C.', 'La solicitud se enviará desde tu aplicación de correo.');
+  document.getElementById('contactName')?.focus();
+});
+
+const contactForm = document.getElementById('contactForm');
+contactForm?.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = document.getElementById('contactName').value.trim();
+  const phone = document.getElementById('contactPhone').value.trim();
+  const interest = document.getElementById('contactInterest').value;
+  const message = document.getElementById('contactMessage').value.trim();
+  if (!name || !phone) return;
+  const subject = encodeURIComponent('Solicitud de información - C&C Albercas y Más');
+  const body = encodeURIComponent('Nombre: ' + name + '\\nTeléfono: ' + phone + '\\nInterés: ' + interest + '\\nMensaje: ' + message);
+  window.location.href = 'mailto:albercasyma6@gmail.com?subject=' + subject + '&body=' + body;
 });
 document.querySelector('.dialog-close')?.addEventListener('click', closeDialog);
 document.querySelector('.dialog-action')?.addEventListener('click', closeDialog);
