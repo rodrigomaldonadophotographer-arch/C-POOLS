@@ -1,4 +1,4 @@
-const CACHE = 'cc-albercas-v6';
+const CACHE = 'cc-albercas-v7';
 const CORE_FILES = [
   './',
   './index.html',
@@ -9,7 +9,7 @@ const CORE_FILES = [
   './js/operacion-demo.js?v=1',
   './css/styles.css?v=5',
   './css/admin.css',
-  './js/app.js?v=4',
+  './js/app.js?v=5',
   './js/ambiente.js?v=4',
   './js/galeria.js?v=4',
   './manifest.webmanifest',
