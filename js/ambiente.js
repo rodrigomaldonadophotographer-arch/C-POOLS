@@ -1,9 +1,35 @@
-// Ambiente sonoro original, generado en el dispositivo y activado solo por decisión de la persona.
-const soundButton=document.querySelector('#soundToggle');let audioContext=null,masterGain=null,tones=[];
-function startAmbient(){
-  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
-  audioContext=audioContext||new AudioCtx();audioContext.resume();masterGain=audioContext.createGain();masterGain.gain.value=.018;masterGain.connect(audioContext.destination);
-  [110,164.81,220].forEach((frequency,index)=>{const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();oscillator.type='sine';oscillator.frequency.value=frequency;gain.gain.value=index===0?.34:.17;oscillator.connect(gain);gain.connect(masterGain);oscillator.start();tones.push(oscillator)});
+// Música ambiental opcional. El botón existente se conserva.
+// Sube la canción como music/ambiente.mp3 para activar la reproducción.
+const soundButton = document.querySelector('#soundToggle');
+const ambientAudio = new Audio('music/ambiente.mp3');
+ambientAudio.loop = true;
+ambientAudio.preload = 'none';
+ambientAudio.volume = 0.22;
+
+function setSoundState(enabled, label) {
+  soundButton?.setAttribute('aria-pressed', String(enabled));
+  soundButton?.classList.toggle('is-on', enabled);
+  const status = soundButton?.querySelector('small');
+  if (status) status.textContent = label;
 }
-function stopAmbient(){if(masterGain&&audioContext){masterGain.gain.setTargetAtTime(0,audioContext.currentTime,.25);setTimeout(()=>tones.forEach(t=>{try{t.stop()}catch{}}),900);tones=[]}}
-soundButton?.addEventListener('click',()=>{const enabled=soundButton.getAttribute('aria-pressed')!=='true';soundButton.setAttribute('aria-pressed',String(enabled));soundButton.classList.toggle('is-on',enabled);soundButton.querySelector('small').textContent=enabled?'ACTIVADO':'DESACTIVADO';enabled?startAmbient():stopAmbient()});
+
+soundButton?.addEventListener('click', async () => {
+  if (ambientAudio.paused) {
+    try {
+      await ambientAudio.play();
+      setSoundState(true, 'ACTIVADO');
+    } catch (error) {
+      setSoundState(false, 'SUBE MP3');
+      console.info('Agrega la canción en music/ambiente.mp3 para habilitar el ambiente.');
+    }
+  } else {
+    ambientAudio.pause();
+    setSoundState(false, 'APAGADO');
+  }
+});
+
+ambientAudio.addEventListener('ended', () => setSoundState(false, 'APAGADO'));
+ambientAudio.addEventListener('error', () => {
+  if (soundButton?.getAttribute('aria-pressed') !== 'true') return;
+  setSoundState(false, 'SUBE MP3');
+});
