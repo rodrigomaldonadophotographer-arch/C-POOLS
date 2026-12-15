@@ -135,7 +135,7 @@ contactForm?.addEventListener('submit', event => {
   const message = document.getElementById('contactMessage').value.trim();
   if (!name || !phone) return;
   const subject = encodeURIComponent('Solicitud de información - C&C Albercas y Más');
-  const body = encodeURIComponent('Nombre: ' + name + '\\nTeléfono: ' + phone + '\\nInterés: ' + interest + '\\nMensaje: ' + message);
+  const body = encodeURIComponent('Nombre: ' + name + '\nTeléfono: ' + phone + '\nInterés: ' + interest + '\nMensaje: ' + message);
   const contactEmail = window.CC_CONFIG?.adminEmails?.[0] || '';
   if (!contactEmail) { alert('El correo de contacto aún no está configurado.'); return; }
   window.location.href = 'mailto:' + encodeURIComponent(contactEmail) + '?subject=' + subject + '&body=' + body;
