@@ -24,8 +24,18 @@
       <a href="#servicios">Servicios</a>
       <a href="#equipos">Equipos</a>
       <a href="#proyectos">Proyectos</a>
-      <a href="#solucion-empresa">Solución empresarial</a><a href="#proceso">Asesoría</a>
-      <button class="nav-contact open-contact" type="button">Solicitar información <span>↗</span></button>
+      <a href="#proceso">Asesoría</a>
+      <details class="nav-group">
+        <summary>Operación <span aria-hidden="true">⌄</span></summary>
+        <div class="nav-submenu">
+          <a href="#modulo-caja">Cajas por sucursal</a>
+          <a href="#modulo-inventario">Inventarios</a>
+          <a href="#modulo-edicion">Edición de catálogo</a>
+          <a href="#modulo-administracion">Control de sucursales</a>
+        </div>
+      </details>
+      <a class="nav-login" href="personal.html">Iniciar sesión</a>
+      <a class="nav-admin" href="admin.html">Administración <span>↗</span></a>
     </nav>
   </header>
 
@@ -109,9 +119,10 @@
         <p class="section-intro">Una propuesta de administración conectada para negocios que necesitan controlar su operación desde un solo lugar, sin perder de vista lo que sucede en cada sucursal.</p>
       </div>
       <div class="branch-grid">
-        <article><span>01 / INVENTARIO</span><h3>Multiinventario</h3><p>Almacén central e inventario por sucursal, con registro de entradas, salidas y traspasos entre ubicaciones.</p></article>
-        <article><span>02 / OPERACIÓN</span><h3>Multicaja</h3><p>Registro de operaciones por sucursal y consulta consolidada para tener una visión general del negocio.</p></article>
-        <article><span>03 / DIRECCIÓN</span><h3>Administración central</h3><p>Visibilidad de las sucursales, seguimiento de movimientos y permisos de acuerdo con las responsabilidades del equipo.</p></article>
+        <article id="modulo-inventario"><span>01 / INVENTARIO</span><h3>Multiinventario</h3><p>Almacén central e inventario por sucursal, con registro de entradas, salidas y traspasos entre ubicaciones.</p></article>
+        <article id="modulo-caja"><span>02 / OPERACIÓN</span><h3>Multicaja</h3><p>Registro de operaciones por sucursal y consulta consolidada para tener una visión general del negocio.</p></article>
+        <article id="modulo-edicion"><span>03 / CATÁLOGO</span><h3>Edición de productos</h3><p>Administración de productos, servicios, fotografías, categorías, precios y contenido publicado.</p></article>
+        <article id="modulo-administracion"><span>04 / DIRECCIÓN</span><h3>Administración central</h3><p>Visibilidad de las sucursales, seguimiento de movimientos y permisos de acuerdo con las responsabilidades del equipo.</p></article>
       </div>
       <p class="branch-note">La solución se define después de conocer la operación, las sucursales y los procesos actuales de C&amp;C. Esta sección presenta una propuesta; no representa módulos ya habilitados.</p>
       <button class="button button-dark open-contact" type="button">Solicitar diagnóstico operativo <span>↗</span></button>
