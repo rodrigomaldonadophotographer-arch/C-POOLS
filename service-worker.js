@@ -1,16 +1,17 @@
-const CACHE = 'cc-albercas-v5';
+const CACHE = 'cc-albercas-v6';
 const CORE_FILES = [
   './',
   './index.html',
   './admin.html',
   './personal.html',
+  './operacion.html',
+  './css/operacion.css?v=1',
+  './js/operacion-demo.js?v=1',
   './css/styles.css?v=5',
   './css/admin.css',
   './js/app.js?v=4',
   './js/ambiente.js?v=4',
   './js/galeria.js?v=4',
-  './js/admin.js',
-  './js/supabase-config.js',
   './manifest.webmanifest',
   './images/icon-192.png',
   './images/icon-512.png',
