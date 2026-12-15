@@ -136,7 +136,9 @@ contactForm?.addEventListener('submit', event => {
   if (!name || !phone) return;
   const subject = encodeURIComponent('Solicitud de información - C&C Albercas y Más');
   const body = encodeURIComponent('Nombre: ' + name + '\\nTeléfono: ' + phone + '\\nInterés: ' + interest + '\\nMensaje: ' + message);
-  window.location.href = 'mailto:albercasyma6@gmail.com?subject=' + subject + '&body=' + body;
+  const contactEmail = window.CC_CONFIG?.adminEmails?.[0] || '';
+  if (!contactEmail) { alert('El correo de contacto aún no está configurado.'); return; }
+  window.location.href = 'mailto:' + encodeURIComponent(contactEmail) + '?subject=' + subject + '&body=' + body;
 });
 document.querySelector('.dialog-close')?.addEventListener('click', closeDialog);
 document.querySelector('.dialog-action')?.addEventListener('click', closeDialog);
