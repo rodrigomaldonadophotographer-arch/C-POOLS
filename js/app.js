@@ -38,10 +38,9 @@ const DEFAULT_PRODUCTS = [
   }
 ];
 
-const config = window.CC_CONFIG || {};
-const supabaseClient = window.supabase && config.url && config.publishableKey
-  ? window.supabase.createClient(config.url, config.publishableKey)
-  : null;
+// El catálogo público usa datos de muestra hasta conectar el proyecto propio de C&C.
+const config = {};
+const supabaseClient = null;
 const escapeHTML = value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const serviceGrid = document.getElementById('serviceGrid');
 const productGrid = document.getElementById('productGrid');
