@@ -18,6 +18,7 @@
 <button data-view="traspasos"><span>⇄</span> Traspasos</button>
 <button data-view="catalogo"><span>◫</span> Catálogo y edición</button>
 <button data-view="promociones"><span>％</span> Promociones</button>
+<button data-view="servicios"><span>◷</span> Servicios programados</button>
 <button data-view="sucursales"><span>⌖</span> Sucursales</button>
 <button data-view="movimientos"><span>↗</span> Historial</button>
 </nav>
@@ -115,6 +116,23 @@
 <article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">CAMPAÑAS REGISTRADAS</p><h3>Promociones disponibles</h3></div><span id="promotionCount" class="count-pill">0</span></div><div id="promotionList" class="product-list"></div></article>
 </div>
 <p class="form-note">Las promociones son de demostración y no aplican descuentos automáticamente a una venta.</p>
+</section>
+<section class="view" data-panel="servicios" hidden>
+<div class="module-intro"><div><p class="eyebrow">AGENDA OPERATIVA</p><h2>Servicios programados</h2><p class="muted-copy">Registra mantenimientos, revisiones, reparaciones e instalaciones y actualiza su seguimiento.</p></div><div class="module-tag">ÓRDENES DE SERVICIO</div></div>
+<div class="content-grid">
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">NUEVA ORDEN</p><h3>Registrar servicio</h3></div></div>
+<form id="workForm" class="form-grid">
+<label class="span-2">Servicio o trabajo<input id="workTitle" maxlength="100" required placeholder="Mantenimiento preventivo de alberca"></label>
+<label>Tipo<select id="workType"><option>Mantenimiento</option><option>Reparación</option><option>Instalación de equipo</option><option>Construcción</option><option>Diagnóstico</option></select></label>
+<label>Sucursal responsable<select id="workBranch" required></select></label>
+<label>Cliente de muestra<input id="workClient" maxlength="70" placeholder="Cliente de muestra"></label>
+<label>Fecha programada<input id="workDate" type="date"></label>
+<label class="span-2">Notas<input id="workNotes" maxlength="180" placeholder="Indicaciones o descripción breve"></label>
+<button class="primary-button span-2" type="submit">Guardar orden de prueba</button>
+</form></article>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">SEGUIMIENTO</p><h3>Órdenes registradas</h3></div><span id="workCount" class="count-pill">0</span></div><div id="workOrderList" class="product-list"></div></article>
+</div>
+<p class="form-note">Usa solamente datos ficticios durante la evaluación. No se envían avisos ni se agenda personal real.</p>
 </section>
 <section class="view" data-panel="sucursales" hidden>
 <div class="module-intro"><div><p class="eyebrow">ESTRUCTURA DEL NEGOCIO</p><h2>Sucursales</h2><p class="muted-copy">Visualiza las ubicaciones de ejemplo y agrega otra para comprobar el modelo multi-sucursal.</p></div><div class="module-tag">ADMINISTRACIÓN CENTRAL</div></div>
