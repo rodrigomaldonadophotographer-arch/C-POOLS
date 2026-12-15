@@ -82,4 +82,5 @@ $("#promotionForm").addEventListener("submit",e=>{e.preventDefault();const name=
 $("#branchForm").addEventListener("submit",e=>{e.preventDefault();const name=$("#branchName").value.trim();if(!name)return toast("Escribe nombre de sucursal.");const b={id:makeId("suc"),name,location:$("#branchLocation").value.trim()||"Ubicación por definir"};data.branches.push(b);data.products.filter(p=>p.type==="producto").forEach(p=>stock(b.id,p.id));save();$("#branchForm").reset();render();toast("Sucursal de prueba agregada.");});
 function init(){const hash=location.hash.slice(1),valid=["resumen","caja","inventario","traspasos","catalogo","sucursales","movimientos"];render();nav(valid.includes(hash)?hash:"resumen");}
 init();
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
 })();
