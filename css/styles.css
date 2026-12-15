@@ -40,7 +40,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--aqua); outline-
 
 .hero { min-height: 660px; position: relative; display: flex; align-items: center; overflow: hidden; color: var(--white); background: var(--navy-deep); }
 .hero-image, .hero-shade { position: absolute; inset: 0; }
-.hero-image { background: url('../images/proyectos/alberca-muro-verde.jpg') center 52% / cover no-repeat; transform: scale(1.01); }
+.hero-image { background: url('../proyectos/alberca-residencial-amplia.jpg') center 52% / cover no-repeat; transform: scale(1.01); }
 .hero-shade { background: linear-gradient(90deg, rgba(3, 18, 30, .93) 0%, rgba(3, 18, 30, .76) 39%, rgba(3, 18, 30, .15) 75%), linear-gradient(0deg, rgba(3, 18, 30, .5), transparent 26%); }
 .hero-content { width: min(1150px, calc(100% - 48px)); position: relative; z-index: 1; margin: 0 auto; padding: 84px 0 112px; }
 .eyebrow, .section-kicker { display: flex; align-items: center; gap: 12px; color: var(--aqua-light); font-size: 8px; font-weight: 700; letter-spacing: .24em; }
@@ -160,7 +160,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--aqua); outline-
 .process-steps p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.75; }
 
 .closing-cta { min-height: 425px; position: relative; display: flex; align-items: center; overflow: hidden; color: white; background: linear-gradient(120deg, #061725, #0c354b); }
-.closing-cta:after { content: ''; position: absolute; inset: 0; opacity: .17; background: url('../images/proyectos/alberca-muro-verde.jpg') center 57% / cover; mix-blend-mode: screen; }
+.closing-cta:after { content: ''; position: absolute; inset: 0; opacity: .17; background: url('../proyectos/alberca-cascada-residencial.jpg') center 57% / cover; mix-blend-mode: screen; }
 .closing-inner { width: min(1150px, calc(100% - 48px)); position: relative; z-index: 2; margin: 0 auto; padding: 76px 0; }
 .closing-inner h2 { margin: 22px 0 14px; font-size: clamp(40px, 5vw, 64px); }
 .closing-inner > p:not(.section-kicker) { max-width: 410px; margin: 0 0 24px; color: #c2d5d9; font-size: 11px; line-height: 1.8; }
@@ -302,4 +302,66 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--aqua); outline-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *:before, *:after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+
+/* Ampliación de fotografías de proyectos */
+.portfolio-card {
+  cursor: zoom-in;
+}
+
+.portfolio-card:focus-visible {
+  outline: 3px solid var(--aqua);
+  outline-offset: 4px;
+}
+
+.gallery-lightbox {
+  width: min(1100px, calc(100% - 28px));
+  max-width: none;
+  max-height: calc(100% - 28px);
+  position: fixed;
+  inset: 50% auto auto 50%;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #ffffff30;
+  color: #fff;
+  background: #04131fee;
+  box-shadow: 0 25px 90px #0009;
+  transform: translate(-50%, -50%);
+}
+
+.gallery-lightbox::backdrop {
+  background: #020b12e8;
+  backdrop-filter: blur(5px);
+}
+
+.gallery-lightbox img {
+  width: 100%;
+  max-height: calc(100vh - 100px);
+  display: block;
+  object-fit: contain;
+}
+
+.gallery-lightbox button {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #ffffff80;
+  border-radius: 50%;
+  color: #fff;
+  background: #061d2be8;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .gallery-lightbox {
+    padding: 7px;
+  }
+
+  .gallery-lightbox img {
+    max-height: calc(100vh - 70px);
+  }
 }
