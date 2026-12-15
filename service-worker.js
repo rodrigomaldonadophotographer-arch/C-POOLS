@@ -1,4 +1,4 @@
-const CACHE = 'cc-albercas-v8';
+const CACHE = 'cc-albercas-v9';
 const CORE_FILES = [
   './',
   './index.html',
