@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071b2b">
 <meta name="description" content="Demostración de operación multi-sucursal para C&C Albercas y Más.">
-<title>Operación | C&C Albercas y Más</title><link rel="icon" href="images/icon-192.png" type="image/png"><link rel="stylesheet" href="css/operacion.css?v=2">
+<title>Operación | C&C Albercas y Más</title><link rel="icon" href="images/icon-192.png" type="image/png"><link rel="stylesheet" href="css/operacion.css?v=3">
 </head>
 <body>
 <div class="demo-banner"><span></span> ENTORNO DE DEMOSTRACIÓN · DATOS FICTICIOS · SIN INICIO DE SESIÓN</div>
@@ -72,7 +72,7 @@
 
 <section class="view" data-panel="inventario" hidden>
 <div class="module-intro"><div><p class="eyebrow">EXISTENCIAS POR UBICACIÓN</p><h2>Multiinventario</h2><p class="muted-copy">Consulta las existencias de cada sucursal y registra entradas o ajustes.</p></div><div class="module-tag">ALMACÉN + SUCURSALES</div></div>
-<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">INVENTARIO ACTUAL</p><h3 id="inventoryTitle">Existencias</h3></div><label class="compact-select">Ver ubicación<select id="inventoryBranch"></select></label></div><div class="table-wrap"><table><thead><tr><th>Artículo</th><th>Categoría</th><th>Existencia</th><th>Precio muestra</th><th>Estado</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></article>
+<article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">INVENTARIO ACTUAL</p><h3 id="inventoryTitle">Existencias</h3></div><label class="compact-select">Ver ubicación<select id="inventoryBranch"></select></label></div><div id="stockAlerts" class="stock-alerts" aria-live="polite"></div><div class="table-wrap"><table><thead><tr><th>Artículo</th><th>Categoría</th><th>Existencia</th><th>Precio muestra</th><th>Estado</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></article>
 <article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">ENTRADAS Y AJUSTES</p><h3>Actualizar existencias</h3></div></div>
 <form id="entryForm" class="form-grid"><label>Artículo<select id="entryProduct" required></select></label><label>Tipo<select id="entryType"><option value="entrada">Entrada</option><option value="ajuste">Ajuste (establecer cantidad)</option></select></label><label>Cantidad<input id="entryQty" type="number" min="0" step="1" required></label><label>Observación<input id="entryNote" maxlength="120" placeholder="Recepción de mercancía"></label><button class="primary-button span-2" type="submit">Guardar movimiento</button></form>
 </article>
@@ -96,8 +96,11 @@
 <label>Categoría<input id="productCategory" maxlength="50" required placeholder="Bombas, mantenimiento…"></label>
 <label>Precio de muestra<input id="productPrice" type="number" min="0" step="0.01" required></label>
 <label>Clave opcional<input id="productCode" maxlength="30" placeholder="CC-001"></label>
+<label id="minStockField">Stock mínimo (solo productos)<input id="productMinStock" type="number" min="0" step="1" value="3"></label>
+<label class="span-2">Fotografía del artículo o servicio<input id="productImage" type="file" accept="image/*"><small class="form-note">Puedes cambiarla o quitarla. La imagen se optimiza para esta demostración.</small></label>
+<div class="image-editor span-2"><img id="productImagePreview" alt="Vista previa de fotografía" hidden><span id="productImageEmpty">Sin fotografía seleccionada</span><button class="secondary-button" type="button" id="removeProductImage" disabled>Quitar fotografía</button></div>
 <div class="form-actions span-2"><button class="primary-button" type="submit">Guardar artículo</button><button class="secondary-button" type="button" id="clearProductForm">Limpiar</button></div>
-</form><p class="form-note">Al crear un producto nuevo se agrega con existencia cero en cada ubicación.</p>
+</form><p class="form-note">Puedes editar la fotografía, ocultar o reactivar artículos y eliminar registros sin movimientos. Si un artículo ya tiene historial, se conserva y se oculta para no romper ventas o inventarios.</p>
 </article>
 <article class="panel-card"><div class="panel-heading"><div><p class="eyebrow">PUBLICACIÓN DE MUESTRA</p><h3>Artículos registrados</h3></div><span id="productCount" class="count-pill">0</span></div><div id="productList" class="product-list"></div></article>
 </div>
@@ -211,5 +214,5 @@
 </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/operacion-demo.js?v=2"></script>
+<script src="js/operacion-demo.js?v=3"></script>
 </body></html>
