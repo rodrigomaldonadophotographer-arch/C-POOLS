@@ -83,16 +83,16 @@ jobs:
           foreground = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
           artwork = source.resize((324, 324), Image.Resampling.LANCZOS)
           foreground.alpha_composite(artwork, ((432 - 324) // 2, (432 - 324) // 2))
-          drawable = root / "drawable"
+          drawable = root / "drawable-nodpi"
           drawable.mkdir(parents=True, exist_ok=True)
-          foreground.save(drawable / "ic_launcher_foreground.png")
+          foreground.save(drawable / "cc_pools_launcher_foreground.png")
 
           adaptive = root / "mipmap-anydpi-v26"
           adaptive.mkdir(parents=True, exist_ok=True)
           xml = """<?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
               <background android:drawable="@color/ic_launcher_background"/>
-              <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+              <foreground android:drawable="@drawable/cc_pools_launcher_foreground"/>
           </adaptive-icon>
           """
           (adaptive / "ic_launcher.xml").write_text(xml, encoding="utf-8")
