@@ -1,0 +1,10 @@
+{
+  "appId": "com.barriodigital.ccpools",
+  "appName": "C&C Albercas y Más",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#071b2b",
+  "android": {
+    "allowMixedContent": false
+  }
+}
