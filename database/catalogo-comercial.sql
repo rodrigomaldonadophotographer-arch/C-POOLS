@@ -87,7 +87,7 @@ create policy cc_promotions_public_read on public.cc_catalog_promotions for sele
 drop policy if exists cc_quotes_public_insert on public.cc_catalog_quotes;
 create policy cc_quotes_public_insert on public.cc_catalog_quotes for insert with check (true);
 do $$ declare t text; begin
- foreach t in array array['cc_catalog_admins','cc_catalog_settings','cc_catalog_categories','cc_catalog_products','cc_catalog_promotions','cc_catalog_announcements','cc_catalog_quotes'] loop
+ foreach t in array array['cc_catalog_admins','cc_catalog_settings','cc_catalog_categories','cc_catalog_products','cc_catalog_promotions','cc_catalog_quotes'] loop
   execute format('drop policy if exists %I on public.%I',t||'_admin_all',t);
   execute format('create policy %I on public.%I for all to authenticated using (public.cc_is_catalog_admin()) with check (public.cc_is_catalog_admin())',t||'_admin_all',t);
  end loop;
@@ -105,7 +105,7 @@ drop policy if exists cc_catalog_images_admin_delete on storage.objects;
 create policy cc_catalog_images_admin_delete on storage.objects for delete to authenticated using(bucket_id='cc-catalogo' and public.cc_is_catalog_admin());
 grant select on public.cc_catalog_settings,public.cc_catalog_categories,public.cc_catalog_products,public.cc_catalog_promotions to anon,authenticated;
 grant insert on public.cc_catalog_quotes to anon,authenticated;
-grant all on public.cc_catalog_admins,public.cc_catalog_settings,public.cc_catalog_categories,public.cc_catalog_products,public.cc_catalog_promotions,public.cc_catalog_announcements,public.cc_catalog_quotes to authenticated;
+grant all on public.cc_catalog_admins,public.cc_catalog_settings,public.cc_catalog_categories,public.cc_catalog_products,public.cc_catalog_promotions,public.cc_catalog_quotes to authenticated;
 
 
 -- Extensiones del catálogo comercial
