@@ -1,32 +1,29 @@
 name: Android APK
-# Rebuild request 8: safe workflow-only trigger on catalog branch
-# Build trigger: refresh Android launcher branding
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - main
       - catalogo-comercial
     paths:
       - 'index.html'
-      - 'operacion.html'
       - 'admin.html'
-      - 'personal.html'
-      - 'css/**'
-      - 'js/**'
+      - 'css/catalogo.css'
+      - 'css/catalogo-admin.css'
+      - 'js/catalogo.js'
+      - 'js/catalogo-admin.js'
+      - 'js/catalogo-config.js'
       - 'images/**'
-      - 'proyectos/**'
-      - 'music/**'
-      - 'manifest.webmanifest'
-      - 'service-worker.js'
       - 'package.json'
-      - 'package-lock.json'
       - 'capacitor.config.json'
       - '.github/workflows/android-apk.yml'
 
+concurrency:
+  group: c-pools-android-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -34,6 +31,9 @@ jobs:
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
 
       - name: Configurar Node
         uses: actions/setup-node@v4
@@ -46,13 +46,28 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Instalar dependencias
-        run: npm install
-
-      - name: Preparar archivos web locales
+      - name: Crear y guardar lockfile si hace falta
+        shell: bash
         run: |
-          mkdir -p www
-          cp -R index.html admin.html personal.html operacion.html manifest.webmanifest service-worker.js css images js proyectos music www/
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "Add reproducible npm lockfile"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Instalar dependencias bloqueadas
+        run: npm ci
+
+      - name: Preparar exclusivamente el catálogo comercial
+        run: |
+          mkdir -p www/css www/js
+          cp index.html admin.html www/
+          cp css/catalogo.css css/catalogo-admin.css www/css/
+          cp js/catalogo.js js/catalogo-admin.js js/catalogo-config.js www/js/
+          cp -R images www/images/
 
       - name: Crear proyecto Android
         run: npx cap add android
@@ -67,7 +82,6 @@ jobs:
           root = Path("android/app/src/main/res")
           source = Image.open("images/icon-512.png").convert("RGBA")
 
-          # Iconos clásicos para compatibilidad con lanzadores Android.
           for density, size in {
               "mdpi": 48,
               "hdpi": 72,
@@ -81,7 +95,6 @@ jobs:
               icon.save(folder / "ic_launcher.png")
               icon.save(folder / "ic_launcher_round.png")
 
-          # Icono adaptable para Android 8+.
           foreground = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
           artwork = source.resize((324, 324), Image.Resampling.LANCZOS)
           foreground.alpha_composite(artwork, ((432 - 324) // 2, (432 - 324) // 2))
@@ -102,17 +115,24 @@ jobs:
 
           values = root / "values"
           values.mkdir(parents=True, exist_ok=True)
-          colors = values / "ic_launcher_background.xml"
-          colors.write_text("""<?xml version="1.0" encoding="utf-8"?>
+          (values / "ic_launcher_background.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
           <resources>
               <color name="ic_launcher_background">#071B2B</color>
           </resources>
           """, encoding="utf-8")
-          print("Iconos C&C generados para Android.")
+          print("Iconos oficiales C&C generados.")
           PY
 
       - name: Sincronizar Capacitor
         run: npx cap sync android
+
+      - name: Verificar que no se incluyó la demo operativa
+        run: |
+          test -f www/index.html
+          test -f www/admin.html
+          test ! -e www/operacion.html
+          test ! -e www/personal.html
+          test ! -e www/js/operacion-demo.js
 
       - name: Compilar APK de prueba
         working-directory: android
