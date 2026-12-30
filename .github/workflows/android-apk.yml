@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - main
+      - catalogo-comercial
     paths:
       - 'index.html'
       - 'operacion.html'
