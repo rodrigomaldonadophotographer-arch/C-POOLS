@@ -117,3 +117,15 @@ create policy cc_catalog_images_admin_delete on storage.objects for delete to au
 grant select on public.cc_catalog_settings,public.cc_catalog_categories,public.cc_catalog_products,public.cc_catalog_promotions,public.cc_catalog_announcements to anon,authenticated;
 grant insert on public.cc_catalog_quotes to anon,authenticated;
 grant all on public.cc_catalog_admins,public.cc_catalog_settings,public.cc_catalog_categories,public.cc_catalog_products,public.cc_catalog_promotions,public.cc_catalog_announcements,public.cc_catalog_quotes to authenticated;
+
+
+-- Extensiones del catálogo comercial
+create table if not exists public.cc_catalog_services(id uuid primary key default gen_random_uuid(),title text not null,description text not null default '',details text not null default '',image_url text not null default '',active boolean not null default true,sort_order int not null default 0,created_at timestamptz not null default now());
+create table if not exists public.cc_catalog_projects(id uuid primary key default gen_random_uuid(),title text not null,description text not null default '',location text not null default '',image_url text not null default '',active boolean not null default true,sort_order int not null default 0,created_at timestamptz not null default now());
+alter table public.cc_catalog_products add column if not exists presentations text not null default '';
+alter table public.cc_catalog_services enable row level security;alter table public.cc_catalog_projects enable row level security;
+create policy cc_services_public_read on public.cc_catalog_services for select using(active=true);
+create policy cc_projects_public_read on public.cc_catalog_projects for select using(active=true);
+create policy cc_services_admin_all on public.cc_catalog_services for all to authenticated using(public.cc_is_catalog_admin()) with check(public.cc_is_catalog_admin());
+create policy cc_projects_admin_all on public.cc_catalog_projects for all to authenticated using(public.cc_is_catalog_admin()) with check(public.cc_is_catalog_admin());
+grant select on public.cc_catalog_services,public.cc_catalog_projects to anon,authenticated;grant all on public.cc_catalog_services,public.cc_catalog_projects to authenticated;
