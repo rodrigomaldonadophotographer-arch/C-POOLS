@@ -1,4 +1,5 @@
 name: Android APK
+# Rebuild request 8: safe workflow-only trigger on catalog branch
 # Build trigger: refresh Android launcher branding
 
 on:
