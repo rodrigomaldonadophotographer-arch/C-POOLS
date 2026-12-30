@@ -54,15 +54,6 @@ create table if not exists public.cc_catalog_promotions (
  active boolean not null default false,
  created_at timestamptz not null default now()
 );
-create table if not exists public.cc_catalog_announcements (
- id uuid primary key default gen_random_uuid(),
- title text not null,
- body text not null default '',
- image_url text not null default '',
- active boolean not null default false,
- sort_order int not null default 0,
- created_at timestamptz not null default now()
-);
 create table if not exists public.cc_catalog_quotes (
  id uuid primary key default gen_random_uuid(),
  customer_name text not null,
@@ -78,7 +69,7 @@ alter table public.cc_catalog_settings enable row level security;
 alter table public.cc_catalog_categories enable row level security;
 alter table public.cc_catalog_products enable row level security;
 alter table public.cc_catalog_promotions enable row level security;
-alter table public.cc_catalog_announcements enable row level security;
+
 alter table public.cc_catalog_quotes enable row level security;
 create or replace function public.cc_is_catalog_admin() returns boolean language sql stable security definer set search_path=public as $$
  select exists(select 1 from public.cc_catalog_admins where user_id=auth.uid());
@@ -93,8 +84,6 @@ drop policy if exists cc_products_public_read on public.cc_catalog_products;
 create policy cc_products_public_read on public.cc_catalog_products for select using (active=true);
 drop policy if exists cc_promotions_public_read on public.cc_catalog_promotions;
 create policy cc_promotions_public_read on public.cc_catalog_promotions for select using (active=true and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>=now()));
-drop policy if exists cc_announcements_public_read on public.cc_catalog_announcements;
-create policy cc_announcements_public_read on public.cc_catalog_announcements for select using (active=true);
 drop policy if exists cc_quotes_public_insert on public.cc_catalog_quotes;
 create policy cc_quotes_public_insert on public.cc_catalog_quotes for insert with check (true);
 do $$ declare t text; begin
@@ -114,7 +103,7 @@ drop policy if exists cc_catalog_images_admin_update on storage.objects;
 create policy cc_catalog_images_admin_update on storage.objects for update to authenticated using(bucket_id='cc-catalogo' and public.cc_is_catalog_admin()) with check(bucket_id='cc-catalogo' and public.cc_is_catalog_admin());
 drop policy if exists cc_catalog_images_admin_delete on storage.objects;
 create policy cc_catalog_images_admin_delete on storage.objects for delete to authenticated using(bucket_id='cc-catalogo' and public.cc_is_catalog_admin());
-grant select on public.cc_catalog_settings,public.cc_catalog_categories,public.cc_catalog_products,public.cc_catalog_promotions,public.cc_catalog_announcements to anon,authenticated;
+grant select on public.cc_catalog_settings,public.cc_catalog_categories,public.cc_catalog_products,public.cc_catalog_promotions to anon,authenticated;
 grant insert on public.cc_catalog_quotes to anon,authenticated;
 grant all on public.cc_catalog_admins,public.cc_catalog_settings,public.cc_catalog_categories,public.cc_catalog_products,public.cc_catalog_promotions,public.cc_catalog_announcements,public.cc_catalog_quotes to authenticated;
 
