@@ -118,3 +118,18 @@ create policy cc_projects_public_read on public.cc_catalog_projects for select u
 create policy cc_services_admin_all on public.cc_catalog_services for all to authenticated using(public.cc_is_catalog_admin()) with check(public.cc_is_catalog_admin());
 create policy cc_projects_admin_all on public.cc_catalog_projects for all to authenticated using(public.cc_is_catalog_admin()) with check(public.cc_is_catalog_admin());
 grant select on public.cc_catalog_services,public.cc_catalog_projects to anon,authenticated;grant all on public.cc_catalog_services,public.cc_catalog_projects to authenticated;
+
+-- Acceso administrativo exclusivamente por invitación de correo
+create table if not exists public.cc_catalog_admin_invites(email text primary key,created_at timestamptz not null default now());
+alter table public.cc_catalog_admin_invites enable row level security;
+revoke all on public.cc_catalog_admin_invites from anon,authenticated;
+create or replace function public.cc_register_catalog_admin() returns trigger language plpgsql security definer set search_path=public as $$
+begin
+ if not exists(select 1 from public.cc_catalog_admin_invites where lower(email)=lower(new.email)) then raise exception 'Este correo no tiene una invitación de administración para C&C.'; end if;
+ insert into public.cc_catalog_admins(user_id) values(new.id) on conflict(user_id) do nothing;
+ delete from public.cc_catalog_admin_invites where lower(email)=lower(new.email);
+ return new;
+end;
+$$;
+drop trigger if exists cc_catalog_admin_signup on auth.users;
+create trigger cc_catalog_admin_signup after insert on auth.users for each row execute function public.cc_register_catalog_admin();
