@@ -1,5 +1,4 @@
-name: Android APK
-# Build trigger: refresh Android launcher branding
+name: Android APK firmada
 
 on:
   workflow_dispatch:
@@ -25,6 +24,18 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Verificar secretos de firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || (echo "Falta el secreto KEYSTORE_BASE64" && exit 1)
+          test -n "$KEYSTORE_PASSWORD" || (echo "Falta el secreto KEYSTORE_PASSWORD" && exit 1)
+          test -n "$KEY_ALIAS" || (echo "Falta el secreto KEY_ALIAS" && exit 1)
+          test -n "$KEY_PASSWORD" || (echo "Falta el secreto KEY_PASSWORD" && exit 1)
+
       - name: Instalar dependencias
         run: npm install
 
@@ -46,7 +57,6 @@ jobs:
           root = Path("android/app/src/main/res")
           source = Image.open("images/icon-512.png").convert("RGBA")
 
-          # Iconos clásicos para compatibilidad con lanzadores Android.
           for density, size in {
               "mdpi": 48,
               "hdpi": 72,
@@ -60,7 +70,6 @@ jobs:
               icon.save(folder / "ic_launcher.png")
               icon.save(folder / "ic_launcher_round.png")
 
-          # Icono adaptable para Android 8+.
           foreground = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
           artwork = source.resize((324, 324), Image.Resampling.LANCZOS)
           foreground.alpha_composite(artwork, ((432 - 324) // 2, (432 - 324) // 2))
@@ -81,8 +90,7 @@ jobs:
 
           values = root / "values"
           values.mkdir(parents=True, exist_ok=True)
-          colors = values / "ic_launcher_background.xml"
-          colors.write_text("""<?xml version="1.0" encoding="utf-8"?>
+          (values / "ic_launcher_background.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
           <resources>
               <color name="ic_launcher_background">#071B2B</color>
           </resources>
@@ -93,14 +101,86 @@ jobs:
       - name: Sincronizar Capacitor
         run: npx cap sync android
 
-      - name: Compilar APK de prueba
-        working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Preparar llave privada de firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/cc-pools-release.jks"
+          test -s "$RUNNER_TEMP/cc-pools-release.jks"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/cc-pools-release.jks" >> "$GITHUB_ENV"
 
-      - name: Publicar APK
+      - name: Configurar firma de producción
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          path = Path("android/app/build.gradle")
+          source = path.read_text(encoding="utf-8")
+          start = source.find("android {")
+          if start < 0:
+              raise SystemExit("No se encontró el bloque android en app/build.gradle")
+
+          opening = source.find("{", start)
+          depth = 0
+          closing = -1
+          for i in range(opening, len(source)):
+              if source[i] == "{":
+                  depth += 1
+              elif source[i] == "}":
+                  depth -= 1
+                  if depth == 0:
+                      closing = i
+                      break
+          if closing < 0:
+              raise SystemExit("No se pudo identificar el cierre del bloque android")
+
+          if "signingConfigs {" in source:
+              raise SystemExit("El archivo ya contiene signingConfigs; se detiene para evitar duplicados")
+
+          signing = '''
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("KEYSTORE_FILE"))
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          '''
+          path.write_text(source[:closing] + signing + source[closing:], encoding="utf-8")
+          print("Firma release configurada.")
+          PY
+
+      - name: Compilar APK firmada de producción
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Verificar firma de APK
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+
+      - name: Publicar APK firmada
         uses: actions/upload-artifact@v4
         with:
-          name: C-POOLS-Android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: C-POOLS-Android-release-firmada
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
