@@ -53,12 +53,27 @@
  }
  async function toggle(k,id){const x=arrays()[k].find(z=>z.id===id);const {error}=await db.from(tables[k]).update({active:x.active===false}).eq('id',id);if(error)return alert(error.message);await refresh()}
  $('showSignup').onclick=()=>{$('signupForm').hidden=!$('signupForm').hidden};
- $('loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),r=await db.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(r.error){$('loginMsg').textContent='No se pudo iniciar sesión. Revisa el correo y la contraseña.';return}const claim=await db.rpc('cc_claim_catalog_admin_invite');if(claim.error){await db.auth.signOut();$('loginMsg').textContent=claim.error.message;return}try{await refresh()}catch(err){$('loginMsg').textContent=err.message}};
- $('signupForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const r=await db.auth.signUp({email:f.get('email'),password:f.get('password')});if(r.error){$('loginMsg').textContent='No se pudo crear el acceso. Verifica los datos e inténtalo de nuevo.';return}if(r.data.session){const claim=await db.rpc('cc_claim_catalog_admin_invite');if(claim.error){await db.auth.signOut();$('loginMsg').textContent=claim.error.message;return}try{await refresh()}catch(err){$('loginMsg').textContent=err.message}}else{$('loginMsg').textContent='Revisa tu correo y confirma la cuenta. Después podrás entrar al administrador.'}};
+ $('loginForm').onsubmit=async e=>{
+  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"],button:not([type])'),msg=$('loginMsg');
+  if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Verificando acceso…'}
+  msg.textContent='Conectando y verificando tus permisos…';
+  try{
+   const fd=new FormData(form),r=await db.auth.signInWithPassword({email:String(fd.get('email')||'').trim(),password:fd.get('password')});
+   if(r.error)throw new Error(r.error.message||'No se pudo iniciar sesión.');
+   msg.textContent='Acceso reconocido. Cargando el catálogo…';
+   const claim=await db.rpc('cc_claim_catalog_admin_invite');
+   if(claim.error)throw new Error('La cuenta inició sesión, pero no se pudieron verificar los permisos: '+claim.error.message);
+   if(claim.data===false)throw new Error('La cuenta no tiene autorización de administrador.');
+   await refresh();
+  }catch(err){msg.textContent='No se pudo entrar: '+(err?.message||'Error de conexión. Revisa internet e inténtalo otra vez.');}
+  finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Entrar'}}
+ };
+ $('signupForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"],button:not([type])'),msg=$('loginMsg');if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Creando acceso…'}msg.textContent='Creando y verificando la cuenta…';try{const fd=new FormData(form),r=await db.auth.signUp({email:String(fd.get('email')||'').trim(),password:fd.get('password')});if(r.error)throw r.error;if(r.data.session){const claim=await db.rpc('cc_claim_catalog_admin_invite');if(claim.error)throw claim.error;if(claim.data===false)throw new Error('La cuenta no tiene autorización de administrador.');await refresh()}else{msg.textContent='Cuenta creada. Revisa tu correo, confirma la cuenta y después inicia sesión.'}}catch(err){msg.textContent='No se pudo crear el acceso: '+(err?.message||'Error de conexión.')}finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Crear acceso'}}};
  $('logout').onclick=async()=>{await db.auth.signOut();$('dashboard').hidden=true;$('login').hidden=false};
  $('editorClose').onclick=()=>$('editor').close();$('previewRefresh').onclick=previewFromForm;$('editorForm').onsubmit=e=>save(e).catch(err=>$('editorMsg').textContent=err.message);
  for(const [id,k] of [['newProduct','products'],['newCategory','categories'],['newPromo','promos'],['newService','services'],['newProject','projects']])$(id).onclick=()=>edit(k);
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='panel-'+b.dataset.tab)});
  $('settingsForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={};for(const k of ['business_name','tagline','whatsapp','phone','email','address','about_text','quote_channel'])o[k]=f.get(k)||(k==='quote_channel'?'email':'');for(const [field,col] of [['logo','logo_url'],['cover','cover_url']]){const url=await upload(e.target.elements[field].files[0]);if(url)o[col]=url}const {error}=await db.from('cc_catalog_settings').update(o).eq('id',1);$('settingsMsg').textContent=error?error.message:'Información actualizada.';if(!error)await refresh()};
+ window.addEventListener('unhandledrejection',e=>{$('loginMsg').textContent='Error de conexión: '+(e.reason?.message||String(e.reason||'intenta de nuevo'));});
  db.auth.getSession().then(async({data})=>{if(data.session){const claim=await db.rpc('cc_claim_catalog_admin_invite');if(claim.error){await db.auth.signOut();$('loginMsg').textContent=claim.error.message;return}try{await refresh()}catch(e){$('loginMsg').textContent=e.message}}});
 })();
