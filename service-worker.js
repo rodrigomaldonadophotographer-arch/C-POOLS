@@ -1,4 +1,4 @@
-const CACHE='cc-catalogo-v15';
+const CACHE='cc-catalogo-v16';
 const CORE_FILES=[
  './','./index.html','./admin.html','./css/catalogo.css','./css/catalogo-admin.css',
  './js/catalogo-config.js','./js/catalogo.js','./js/catalogo-admin.js','./manifest.webmanifest',
