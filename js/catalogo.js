@@ -1,6 +1,6 @@
 (()=> {
  const cfg=window.CC_CATALOGO,db=supabase.createClient(cfg.url,cfg.key);
- let products=[],categories=[],services=[],projects=[],settings={},request={type:'quote',kind:'general',item:null};
+ let products=[],categories=[],services=[],projects=[],settings={},request={type:'quote',kind:'general',item:null},currentCategoryIds=null;
  const $=id=>document.getElementById(id);
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const money=n=>n==null?'Consultar precio':new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n);
@@ -29,7 +29,7 @@
   if(settings.logo_url)$('brandLogo').src=settings.logo_url;
   if(settings.cover_url)$('heroBg').style.backgroundImage='linear-gradient(90deg,#03121fee 0%,#03121fb8 48%,#03121f20 100%),url("'+settings.cover_url+'")';
   const wa=whatsapp();
-  ['contactWhats','heroWhats','navWhats','floatWhats','equipmentWhats'].forEach(id=>{const el=$(id);if(el)el.href=wa});
+  ['contactWhats','heroWhats','navWhats','floatWhats'].forEach(id=>{const el=$(id);if(el)el.href=wa});
   renderFilters();renderProducts(products);renderServicesProjects();$('year').textContent=new Date().getFullYear();
  }
  function renderPromos(promos){
@@ -44,20 +44,36 @@
   document.querySelectorAll('[data-project]').forEach(b=>b.onclick=()=>{const x=projects.find(v=>v.id===b.dataset.project);if(x)openRequest('quote','project',x)});
  }
  function applyCategory(id){
+  currentCategoryIds=id==='all'?null:[id];
   document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('active',x.dataset.cat===id));
-  renderProducts(id==='all'?products:products.filter(p=>p.category_id===id));
+  renderProducts(currentCategoryIds?products.filter(p=>currentCategoryIds.includes(p.category_id)):products);
+ }
+ function openDepartment(type){
+  const names=categories.map(c=>({id:c.id,name:c.name.toLowerCase()}));
+  let selected=[];
+  if(type==='equipment')selected=names.filter(c=>/bomba|filtraci|control inteligente|equipo/.test(c.name)).map(c=>c.id);
+  if(type==='chemicals')selected=names.filter(c=>/qu[ií]mic/.test(c.name)).map(c=>c.id);
+  if(type==='accessories')selected=names.filter(c=>/accesorio|limpieza/.test(c.name)).map(c=>c.id);
+  currentCategoryIds=selected;
+  $('filters').querySelectorAll('button').forEach(b=>b.classList.toggle('active',selected.length===1&&b.dataset.cat===selected[0]));
+  $('search').value='';
+  const list=selected.length?products.filter(p=>selected.includes(p.category_id)):[];
+  renderProducts(list);
+  $('catalogo').scrollIntoView({behavior:'smooth',block:'start'});
  }
  function renderFilters(){
   $('filters').innerHTML='<button class="active" data-cat="all">Todos</button>'+categories.map(c=>'<button data-cat="'+c.id+'">'+safe(c.name)+'</button>').join('');
-  $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>applyCategory(b.dataset.cat));
+  $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('search').value='';applyCategory(b.dataset.cat); });
+  document.querySelectorAll('[data-department]').forEach(a=>a.addEventListener('click',()=>{const type=a.dataset.department;if(type!=='services')openDepartment(type);}));
  }
  function card(p){
   return '<article class="product-card"><img src="'+safe(p.image_url||'images/logo-cc.png')+'" alt="'+safe(p.name)+'" loading="lazy"><div class="product-info"><small>'+safe(categories.find(c=>c.id===p.category_id)?.name||'C&C')+'</small><h3>'+safe(p.name)+'</h3><p>'+safe(p.description)+'</p><b>'+safe(priceText(p))+'</b><br><button data-detail="'+p.id+'">Ver información ↗</button></div></article>';
  }
  function renderProducts(list){
   const featured=list.filter(p=>p.featured),best=list.filter(p=>p.best_seller);
-  $('products').innerHTML=list.map(card).join('');$('featured').innerHTML=featured.map(card).join('');$('bestsellers').innerHTML=best.map(card).join('');
-  $('featuredSection').hidden=!featured.length;$('bestSection').hidden=!best.length;$('empty').hidden=!!list.length;
+  $('products').innerHTML=list.map(card).join('');$('bestsellers').innerHTML=best.map(card).join('');
+  $('bestSection').hidden=!best.length;$('empty').hidden=!!list.length;
+  if(!list.length)$('empty').textContent='Esta sección todavía no tiene productos publicados. Pronto encontrarás aquí nuestro catálogo.';
   document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>detail(b.dataset.detail));
  }
  function detail(id){
@@ -123,7 +139,7 @@
  };
  $('quoteOpen').onclick=()=>openRequest('quote','general');
  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
- $('search').oninput=e=>{const q=e.target.value.toLowerCase();renderProducts(products.filter(p=>(p.name+' '+p.description+' '+(categories.find(c=>c.id===p.category_id)?.name||'')).toLowerCase().includes(q)))};
+ $('search').oninput=e=>{const q=e.target.value.toLowerCase();const base=currentCategoryIds?products.filter(p=>currentCategoryIds.includes(p.category_id)):products;renderProducts(base.filter(p=>(p.name+' '+p.description+' '+(categories.find(c=>c.id===p.category_id)?.name||'')).toLowerCase().includes(q)))};
  $('menuBtn').onclick=()=>{const nav=$('mainNav'),open=nav.classList.toggle('open');$('menuBtn').setAttribute('aria-expanded',String(open));};
  $('mainNav').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{$('mainNav').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false')}));
  const music=$('ambientMusic'),musicBtn=$('musicToggle'),musicLabel=$('musicLabel');
