@@ -98,6 +98,46 @@ jobs:
           print("Iconos C&C generados para Android.")
           PY
 
+      - name: Aplicar imagen oficial C&C a pantalla de arranque Android
+        run: |
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+
+          res = Path("android/app/src/main/res")
+          source = Image.open("images/icon-512.png").convert("RGBA")
+          # Android 12+ displays a centered launch mark; keep artwork inside its safe area.
+          canvas = Image.new("RGBA", (288, 288), (0, 0, 0, 0))
+          artwork = source.copy()
+          artwork.thumbnail((192, 192), Image.Resampling.LANCZOS)
+          canvas.alpha_composite(artwork, ((288 - artwork.width) // 2, (288 - artwork.height) // 2))
+          drawable = res / "drawable"
+          drawable.mkdir(parents=True, exist_ok=True)
+          canvas.save(drawable / "cc_pools_splash_icon.png")
+
+          styles = res / "values" / "styles.xml"
+          xml = styles.read_text(encoding="utf-8")
+          start = xml.find('<style name="AppTheme.NoActionBarLaunch"')
+          if start < 0:
+              raise SystemExit("No se encontró AppTheme.NoActionBarLaunch; se detiene para no generar una APK con splash sin configurar.")
+          end = xml.find("</style>", start)
+          if end < 0:
+              raise SystemExit("No se encontró el cierre del tema de arranque.")
+          block = xml[start:end]
+          import re
+          block = re.sub(r'\\s*<item name="(?:android:)?windowSplashScreenAnimatedIcon">.*?</item>', '', block)
+          block = re.sub(r'\\s*<item name="(?:android:)?windowSplashScreenBackground">.*?</item>', '', block)
+          block = block.rstrip() + '''
+                  <item name="windowSplashScreenAnimatedIcon">@drawable/cc_pools_splash_icon</item>
+                  <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+                  <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+          '''
+          xml = xml[:start] + block + xml[end:]
+          styles.write_text(xml, encoding="utf-8")
+          print("Pantalla de arranque Android configurada con imagen oficial C&C.")
+          PY
+
       - name: Sincronizar Capacitor
         run: npx cap sync android
 
