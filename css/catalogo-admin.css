@@ -2,3 +2,35 @@
 .stock-controls{display:flex;align-items:center;gap:7px;margin-top:8px;color:#536b75;font-size:11px}.stock-controls button{min-width:34px;padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:#f7fbfb;color:var(--ink);font-weight:700;cursor:pointer}.stock-controls button:hover{border-color:var(--teal)}
 
 .signup-toggle{width:100%;margin-top:12px}.stock-controls button:disabled{opacity:.35;cursor:not-allowed}
+
+/* Ajustes de legibilidad y controles de acceso */
+.login input,.form-grid input,.form-grid textarea,.form-grid select{
+ border:1.5px solid #9aadb5!important;background:#fff!important;color:#102c3d!important;
+ box-shadow:inset 0 1px 2px #071b2b0a;
+}
+.login input:focus,.form-grid input:focus,.form-grid textarea:focus,.form-grid select:focus{
+ outline:3px solid #25c3c933;border-color:#087f91!important;
+}
+.password-wrap{display:flex;align-items:stretch;position:relative;width:100%}
+.password-wrap input{flex:1;min-width:0;padding-right:48px!important}
+.password-toggle{
+ flex:0 0 44px;border:1.5px solid #9aadb5;border-left:0;border-radius:0 5px 5px 0;
+ background:#edf4f5;color:#173b4b;font-size:19px;cursor:pointer;
+}
+.password-wrap input{border-radius:5px 0 0 5px!important}
+.password-toggle:focus-visible{outline:3px solid #25c3c966;outline-offset:2px}
+#panel-access{border:2px solid #25c3c9;background:#fff}
+#panel-access .panel-title{display:block;padding:16px 18px;margin:-2px -2px 20px;background:#f0fbfa;border-bottom:1px solid #b7e5e3;border-radius:7px 7px 0 0}
+#panel-access .panel-title h2{font-size:25px;color:#09283a}
+#inviteForm{padding:20px;border:1.5px solid #9aadb5;border-radius:8px;background:#fbfdfd}
+#inviteForm label{font-size:14px;color:#183246}
+#inviteForm input{min-height:48px;font-size:16px}
+#inviteForm .invite-submit{min-height:50px;width:100%;font-size:15px;background:#087f91;color:#fff}
+#inviteForm .invite-submit:hover{background:#066b79}
+#inviteForm .invite-submit:disabled{opacity:.65;cursor:wait}
+.invite-result{padding:16px;border:1.5px solid #25a9a7;border-radius:8px;background:#f1fbfa}
+.invite-result textarea{display:block;width:100%;min-height:86px;margin:12px 0;padding:12px;border:1.5px solid #78939c;border-radius:5px;background:#fff;color:#102c3d;font:13px/1.5 monospace;overflow-wrap:anywhere}
+.invite-actions{display:flex;gap:10px;flex-wrap:wrap}
+.invite-actions a{display:inline-flex;align-items:center;text-decoration:none}
+#inviteMsg{line-height:1.55}
+@media(max-width:650px){#inviteForm{padding:14px}.invite-actions>*{flex:1;justify-content:center;text-align:center}}
