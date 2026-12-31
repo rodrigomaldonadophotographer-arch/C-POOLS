@@ -45,8 +45,8 @@
    const stock=k==='products'?'<div class="stock-controls"><span>Existencia: <b>'+Number(x.stock_quantity||0)+'</b></span><button type="button" data-stock="-1:'+x.id+'" aria-label="Descontar una unidad" '+(Number(x.stock_quantity||0)<=0?'disabled':'')+'>− 1</button><button type="button" data-stock="1:'+x.id+'" aria-label="Agregar una unidad">+ 1</button></div>':'';
    return '<article class="admin-row"><img src="'+safe(x.image_url||'images/logo-cc.png')+'" alt=""><div class="grow"><b>'+safe(x[title]||'Sin nombre')+'</b><small>'+safe(x.description||'Sin descripción')+'</small><span class="row-meta">'+(x.active===false?'Oculto':'Publicado')+(k==='products'?' · '+safe(money(x.price??x.price_label)): '')+'</span>'+stock+'</div><button class="open-record" data-edit="'+k+':'+x.id+'">Abrir ficha ↗</button><button data-toggle="'+k+':'+x.id+'">'+(x.active===false?'Publicar':'Ocultar')+'</button></article>';
   }).join(''):'<p class="empty">Todavía no hay registros.</p>';
-  el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(...b.dataset.edit.split(':')));
-  el.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>toggle(...b.dataset.toggle.split(':')));
+  el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const [group,id]=b.dataset.edit.split(':');edit(['equipment','accessories'].includes(group)?'products':group,id)});
+  el.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{const [group,id]=b.dataset.toggle.split(':');toggle(['equipment','accessories'].includes(group)?'products':group,id)});
   el.querySelectorAll('[data-stock]').forEach(b=>b.onclick=()=>{const [delta,id]=b.dataset.stock.split(':');adjustStock(id,Number(delta))});
  }
  async function adjustStock(id,delta){
