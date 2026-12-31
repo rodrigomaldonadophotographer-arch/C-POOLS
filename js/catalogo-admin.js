@@ -52,28 +52,76 @@
   $('editorMsg').textContent='Cambios guardados. Actualizando lista…';await refresh();$('editor').close();
  }
  async function toggle(k,id){const x=arrays()[k].find(z=>z.id===id);const {error}=await db.from(tables[k]).update({active:x.active===false}).eq('id',id);if(error)return alert(error.message);await refresh()}
- $('showSignup').onclick=()=>{$('signupForm').hidden=!$('signupForm').hidden};
+ const buttonBusy=(button,busy,label)=>{if(!button)return;if(busy){button.dataset.originalText=button.textContent;button.disabled=true;button.textContent=label}else{button.disabled=false;button.textContent=button.dataset.originalText||label}};
+ async function requireAdmin(){const {data,error}=await db.rpc('cc_is_catalog_admin');if(error)throw new Error('No se pudieron comprobar los permisos: '+error.message);if(data!==true)throw new Error('Esta cuenta no tiene autorización para administrar el catálogo.');return true}
  $('loginForm').onsubmit=async e=>{
-  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"],button:not([type])'),msg=$('loginMsg');
-  if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Verificando acceso…'}
-  msg.textContent='Conectando y verificando tus permisos…';
+  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button'),msg=$('loginMsg');
+  buttonBusy(button,true,'Verificando…');msg.textContent='Conectando con Supabase…';
   try{
-   const fd=new FormData(form),r=await db.auth.signInWithPassword({email:String(fd.get('email')||'').trim(),password:fd.get('password')});
-   if(r.error)throw new Error(r.error.message||'No se pudo iniciar sesión.');
-   msg.textContent='Acceso reconocido. Cargando el catálogo…';
-   const claim=await db.rpc('cc_claim_catalog_admin_invite');
-   if(claim.error)throw new Error('La cuenta inició sesión, pero no se pudieron verificar los permisos: '+claim.error.message);
-   if(claim.data===false)throw new Error('La cuenta no tiene autorización de administrador.');
+   const fd=new FormData(form),email=String(fd.get('email')||'').trim().toLowerCase(),password=String(fd.get('password')||'');
+   if(!email||!password)throw new Error('Escribe tu correo y contraseña.');
+   const {error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw new Error(error.message);
+   msg.textContent='Sesión iniciada. Comprobando autorización…';
+   await requireAdmin();
+   msg.textContent='Acceso confirmado. Cargando catálogo…';
    await refresh();
-  }catch(err){msg.textContent='No se pudo entrar: '+(err?.message||'Error de conexión. Revisa internet e inténtalo otra vez.');}
-  finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Entrar'}}
+  }catch(err){await db.auth.signOut();msg.textContent='No se pudo entrar: '+(err?.message||'Error inesperado.');}
+  finally{buttonBusy(button,false,'Entrar')}
  };
- $('signupForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"],button:not([type])'),msg=$('loginMsg');if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Creando acceso…'}msg.textContent='Creando y verificando la cuenta…';try{const fd=new FormData(form),r=await db.auth.signUp({email:String(fd.get('email')||'').trim(),password:fd.get('password')});if(r.error)throw r.error;if(r.data.session){const claim=await db.rpc('cc_claim_catalog_admin_invite');if(claim.error)throw claim.error;if(claim.data===false)throw new Error('La cuenta no tiene autorización de administrador.');await refresh()}else{msg.textContent='Cuenta creada. Revisa tu correo, confirma la cuenta y después inicia sesión.'}}catch(err){msg.textContent='No se pudo crear el acceso: '+(err?.message||'Error de conexión.')}finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Crear acceso'}}};
- $('logout').onclick=async()=>{await db.auth.signOut();$('dashboard').hidden=true;$('login').hidden=false};
+ $('showRecovery').onclick=()=>{$('recoveryForm').hidden=!$('recoveryForm').hidden};
+ $('recoveryForm').onsubmit=async e=>{
+  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button'),msg=$('loginMsg');buttonBusy(button,true,'Enviando…');msg.textContent='Solicitando recuperación…';
+  try{const email=String(new FormData(form).get('email')||'').trim().toLowerCase();const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://rodrigomaldonadophotographer-arch.github.io/C-POOLS/admin.html?recovery=1'});if(error)throw error;msg.textContent='Si el correo corresponde a una cuenta, recibirás un enlace para restablecer tu contraseña.'}
+  catch(err){msg.textContent='No se pudo enviar la recuperación: '+(err?.message||'Error inesperado.')}
+  finally{buttonBusy(button,false,'Enviar recuperación')}
+ };
+ $('setPasswordForm').onsubmit=async e=>{
+  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button'),msg=$('setPasswordMsg'),fd=new FormData(form),password=String(fd.get('password')||''),confirm=String(fd.get('confirmPassword')||'');
+  if(password.length<8){msg.textContent='La contraseña debe tener al menos 8 caracteres.';return}
+  if(password!==confirm){msg.textContent='Las contraseñas no coinciden.';return}
+  buttonBusy(button,true,'Guardando contraseña…');msg.textContent='Guardando tu contraseña segura…';
+  try{const {error}=await db.auth.updateUser({password});if(error)throw error;await requireAdmin();history.replaceState({},document.title,location.pathname);msg.textContent='Contraseña guardada. Abriendo el administrador…';await refresh();$('setPassword').hidden=true}
+  catch(err){msg.textContent='No se pudo activar el acceso: '+(err?.message||'El enlace pudo vencer. Solicita una nueva invitación.')}
+  finally{buttonBusy(button,false,'Guardar contraseña y entrar')}
+ };
+ $('inviteForm').onsubmit=async e=>{
+  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button'),msg=$('inviteMsg'),email=String(new FormData(form).get('email')||'').trim().toLowerCase();
+  buttonBusy(button,true,'Enviando invitación…');msg.textContent='Verificando tus permisos y enviando el correo desde Supabase…';
+  try{
+   const {data,error}=await db.functions.invoke('cc-invite-catalog-admin',{body:{email}});
+   if(error){let detail=error.message||'No se pudo enviar la invitación.';try{const payload=await error.context.json();detail=payload.error||detail}catch{}throw new Error(detail)}
+   if(!data?.ok)throw new Error(data?.error||'Supabase no confirmó el envío.');
+   msg.textContent='Invitación enviada a '+email+'. La persona debe abrir el correo y crear su contraseña.';
+   form.reset();
+  }catch(err){msg.textContent='No se pudo enviar: '+(err?.message||'Error inesperado.')}
+  finally{buttonBusy(button,false,'Enviar invitación')}
+ };
+ $('logout').onclick=async()=>{await db.auth.signOut();$('dashboard').hidden=true;$('setPassword').hidden=true;$('login').hidden=false;$('loginMsg').textContent='Sesión cerrada.'};
  $('editorClose').onclick=()=>$('editor').close();$('previewRefresh').onclick=previewFromForm;$('editorForm').onsubmit=e=>save(e).catch(err=>$('editorMsg').textContent=err.message);
  for(const [id,k] of [['newProduct','products'],['newCategory','categories'],['newPromo','promos'],['newService','services'],['newProject','projects']])$(id).onclick=()=>edit(k);
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='panel-'+b.dataset.tab)});
  $('settingsForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={};for(const k of ['business_name','tagline','whatsapp','phone','email','address','about_text','quote_channel'])o[k]=f.get(k)||(k==='quote_channel'?'email':'');for(const [field,col] of [['logo','logo_url'],['cover','cover_url']]){const url=await upload(e.target.elements[field].files[0]);if(url)o[col]=url}const {error}=await db.from('cc_catalog_settings').update(o).eq('id',1);$('settingsMsg').textContent=error?error.message:'Información actualizada.';if(!error)await refresh()};
- window.addEventListener('unhandledrejection',e=>{$('loginMsg').textContent='Error de conexión: '+(e.reason?.message||String(e.reason||'intenta de nuevo'));});
- db.auth.getSession().then(async({data})=>{if(data.session){const claim=await db.rpc('cc_claim_catalog_admin_invite');if(claim.error){await db.auth.signOut();$('loginMsg').textContent=claim.error.message;return}try{await refresh()}catch(e){$('loginMsg').textContent=e.message}}});
+ window.addEventListener('error',e=>{const msg=$('loginMsg');if(msg)msg.textContent='Error al cargar el administrador: '+(e.message||'revisa la conexión y recarga la página.')});
+ window.addEventListener('unhandledrejection',e=>{const msg=$('loginMsg');if(msg)msg.textContent='Error de conexión: '+(e.reason?.message||String(e.reason||'intenta de nuevo'))});
+ (async()=>{
+  const params=new URLSearchParams(location.hash.replace(/^#/,''));
+  const inviteFlow=params.get('type')==='invite'||new URLSearchParams(location.search).get('invite')==='1';
+  const recoveryFlow=params.get('type')==='recovery'||new URLSearchParams(location.search).get('recovery')==='1';
+  $('loginMsg').textContent='Comprobando sesión…';
+  try{
+   const {data,error}=await db.auth.getSession();if(error)throw error;
+   if(data.session&&(inviteFlow||recoveryFlow)){
+    $('login').hidden=true;$('dashboard').hidden=true;$('setPassword').hidden=false;
+    $('setPassword').querySelector('h1').textContent=inviteFlow?'Activa tu acceso':'Restablece tu contraseña';
+    $('setPassword').querySelector('p').textContent=inviteFlow?'Define una contraseña personal para entrar al administrador.':'Elige una contraseña nueva para tu cuenta.';
+    $('setPasswordMsg').textContent='Enlace verificado. Crea tu contraseña.';
+    return;
+   }
+   if(data.session){
+    $('loginMsg').textContent='Sesión encontrada. Verificando permisos…';
+    await requireAdmin();await refresh();
+   }else{$('login').hidden=false;$('dashboard').hidden=true;$('setPassword').hidden=true;$('loginMsg').textContent='Ingresa con el correo que recibió una invitación.'}
+  }catch(err){$('login').hidden=false;$('dashboard').hidden=true;$('setPassword').hidden=true;$('loginMsg').textContent='No se pudo iniciar el administrador: '+(err?.message||'Error de conexión.')}
+ })();
 })();
