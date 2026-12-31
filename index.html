@@ -85,7 +85,7 @@
     </div>
   </section>
 
-  <section id="catalogo" class="section catalog-section">
+  <section id="catalogo" class="section catalog-section" hidden>
     <div class="section-head">
       <span>04 / CATÁLOGO POR SECCIÓN</span><h2>Catálogo general.</h2>
       <p>Consulta los productos de la sección elegida o explora todas las categorías.</p>
@@ -118,6 +118,7 @@
 </main>
 <footer><img src="images/logo-cc.png" alt="C&C Albercas y Más"><span>© <span id="year"></span> C&C Albercas y Más</span><a href="admin.html">Administración ↗</a></footer>
 
+<dialog id="departmentDialog" class="department-dialog"><div class="department-dialog-head"><div><span class="section-kicker">CATÁLOGO C&C</span><h2 id="departmentTitle">Productos</h2><p id="departmentSubtitle">Consulta el catálogo de esta sección.</p></div><button class="close department-close" data-department-close aria-label="Cerrar catálogo">×</button></div><div id="departmentFilters" class="filters"></div><div class="search department-search"><span aria-hidden="true">⌕</span><input id="departmentSearch" type="search" placeholder="Buscar en esta sección…"></div><div id="departmentProducts" class="product-grid"></div><p id="departmentEmpty" class="empty" hidden></p></dialog>
 <dialog id="productDialog"><button class="close" data-close aria-label="Cerrar">×</button><div id="productDetail"></div></dialog>
 <dialog id="requestDialog"><button class="close" data-close aria-label="Cerrar">×</button><div class="quote-content"><span class="section-kicker">ATENCIÓN PERSONALIZADA C&C</span><h2 id="requestTitle">Solicitar información</h2><p id="requestIntro" class="fine">Completa los datos para atender tu solicitud.</p><div id="requestContext" class="request-context"></div><form id="requestForm"><div id="requestFields" class="request-fields"></div><div class="request-contact"><label>Nombre completo<input name="name" autocomplete="name" required></label><label>Teléfono / WhatsApp<input name="phone" type="tel" autocomplete="tel" required></label><label>Correo electrónico (opcional)<input name="email" type="email" autocomplete="email"></label><label>Ciudad<input name="city" autocomplete="address-level2" required></label></div><button id="requestSubmit" class="cta cta-light" type="submit">Enviar solicitud ↗</button><p class="fine">Tus datos se utilizarán únicamente para atender esta solicitud.</p></form></div></dialog>
 <a id="floatWhats" class="float-whatsapp" href="#contacto" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp"><span>◔</span> WhatsApp</a>
