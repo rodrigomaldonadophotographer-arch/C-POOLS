@@ -21,12 +21,14 @@
   el.querySelectorAll('[data-stock]').forEach(b=>b.onclick=()=>{const [delta,id]=b.dataset.stock.split(':');adjustStock(id,Number(delta))});
  }
  async function adjustStock(id,delta){
-  const item=products.find(p=>p.id===id);if(!item)return;
+  const item=products.find(p=>p.id===id);if(!item||![-1,1].includes(delta))return;
   const current=Math.max(0,Number(item.stock_quantity||0)),next=current+delta;
-  if(next<0){alert('No hay existencia suficiente para registrar esa salida.');return}
-  const {error}=await db.from(tables.products).update({stock_quantity:next}).eq('id',id);
-  if(error){alert('No se pudo actualizar la existencia: '+error.message);return}
+  if(next<0)return;
+  $('stockMsg').textContent='';
+  const {data,error}=await db.from(tables.products).update({stock_quantity:next}).eq('id',id).select('id,stock_quantity').single();
+  if(error||!data){$('stockMsg').textContent='No se pudo actualizar la existencia.';return}
   await refresh();
+  $('stockMsg').textContent='Existencia actualizada.';
  }
  const input=(n,l,v='',t='text')=>'<label>'+l+'<input name="'+n+'" type="'+t+'" value="'+safe(v??'')+'"></label>';
  function fields(k,x={}){let h='';
