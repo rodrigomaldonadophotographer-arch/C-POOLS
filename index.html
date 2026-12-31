@@ -14,7 +14,7 @@
   <title>C&amp;C Albercas y Más | Soluciones para albercas</title>
 </head>
 <body>
-  <div class="demo-ribbon"><span class="demo-dot"></span> C&amp;C ALBERCAS Y MÁS <span class="ribbon-divider">/</span> SERVICIOS, EQUIPOS Y OPERACIÓN CONECTADA</div>
+  <div class="demo-ribbon"><span class="demo-dot"></span> C&amp;C ALBERCAS Y MÁS <span class="ribbon-divider">/</span> SERVICIOS Y EQUIPOS PARA ALBERCAS</div>
   <header class="site-header">
     <a class="brand" href="#inicio" aria-label="C&C Albercas y Más, inicio">
       <img src="images/logo-cc.png" alt="C&C Albercas y Más" width="205" height="62">
@@ -25,17 +25,6 @@
       <a href="#equipos">Equipos</a>
       <a href="#proyectos">Proyectos</a>
       <a href="#proceso">Asesoría</a>
-      <details class="nav-group">
-        <summary>Operación <span aria-hidden="true">⌄</span></summary>
-        <div class="nav-submenu">
-          <a href="operacion.html#caja">Cajas por sucursal</a>
-          <a href="operacion.html#inventario">Inventarios</a>
-          <a href="operacion.html#catalogo">Edición de catálogo</a>
-          <a href="operacion.html#sucursales">Control de sucursales</a>
-        </div>
-      </details>
-      <a class="nav-login" href="operacion.html?modo=personal#caja">Iniciar sesión</a>
-      <a class="nav-admin" href="operacion.html?modo=administracion#resumen">Administración <span>↗</span></a>
     </nav>
   </header>
 
@@ -46,7 +35,7 @@
       <div class="hero-content">
         <p class="eyebrow"><span class="eyebrow-line"></span> C&amp;C ALBERCAS Y MÁS <span class="eyebrow-rule"></span> SOLUCIONES PARA DISFRUTAR</p>
         <h1>Todo para tu alberca.<br><em>Todo bajo control.</em></h1>
-        <p class="hero-lede">Construcción, mantenimiento y equipamiento para disfrutar cada espacio. Además, una propuesta de gestión conectada para empresas que operan varias sucursales.</p>
+        <p class="hero-lede">Construcción, mantenimiento y equipamiento para disfrutar cada espacio. </p>
         <div class="hero-buttons">
           <a class="button button-light" href="#servicios">Conocer servicios <span>↓</span></a>
           <button class="text-button open-contact" type="button">Solicitar información <span>↗</span></button>
@@ -113,7 +102,7 @@
 
 
 
-    <section class="branch-solution section-shell" id="solucion-empresa">
+    <section class="branch-solution section-shell" id="solucion-empresa" hidden>
       <div class="section-heading">
         <div><div class="section-kicker"><span>05</span> PROPUESTA PARA EMPRESAS</div><h2>Una empresa.<br><em>Todas sus sucursales.</em></h2></div>
         <p class="section-intro">Una propuesta de administración conectada para negocios que necesitan controlar su operación desde un solo lugar, sin perder de vista lo que sucede en cada sucursal.</p>
@@ -135,7 +124,7 @@
 
     <section class="closing-cta">
       <div class="closing-orbit orbit-one"></div><div class="closing-orbit orbit-two"></div>
-      <div class="closing-inner"><p class="section-kicker light-kicker"><span>06</span> C&amp;C ALBERCAS Y MÁS</p><h2>Tu próximo gran<br><em>momento empieza aquí.</em></h2><p>Conversemos sobre tu proyecto, tus equipos o la operación de tus sucursales.</p><button class="button button-light open-contact" type="button">Solicitar información <span>↗</span></button></div>
+      <div class="closing-inner"><p class="section-kicker light-kicker"><span>06</span> C&amp;C ALBERCAS Y MÁS</p><h2>Tu próximo gran<br><em>momento empieza aquí.</em></h2><p>Conversemos sobre tu proyecto, tus equipos y productos para albercas.</p><button class="button button-light open-contact" type="button">Solicitar información <span>↗</span></button></div>
       <div class="closing-watermark">C<span>&amp;</span>C</div>
     </section>
   </main>
@@ -143,11 +132,10 @@
   <footer class="site-footer">
     <a class="footer-brand" href="#inicio"><img src="images/logo-cc.png" alt="C&C Albercas y Más" width="205" height="62"></a>
     <p>CALIDAD <i></i> CONFIANZA <i></i> EXPERIENCIA</p>
-    <a class="admin-link" href="admin.html">Acceso administrativo <span>↗</span></a>
     <span class="bd-credit">BARRIO DIGITAL</span>
   </footer>
 
-  <div class="sample-note"><span>i</span><p><b>Versión de evaluación.</b> Las fichas y equipos son referencias; precios y existencias deben confirmarse con C&amp;C. La solución multi-sucursal es una propuesta por definir.</p></div>
+  <div class="sample-note"><span>i</span><p><b>Versión de evaluación.</b> Las fichas y equipos son referencias; precios y existencias deben confirmarse con C&amp;C.</p></div>
 
   <dialog class="info-dialog" id="infoDialog" aria-labelledby="dialogTitle">
     <button class="dialog-close" type="button" aria-label="Cerrar ventana">×</button>
@@ -159,7 +147,7 @@
       <label>Nombre<input id="contactName" name="name" autocomplete="name" required maxlength="90" placeholder="Tu nombre"></label>
       <label>Teléfono<input id="contactPhone" name="phone" autocomplete="tel" required maxlength="30" placeholder="Tu teléfono"></label>
       <label>¿Qué necesitas?
-        <select id="contactInterest" name="interest"><option>Construcción de alberca</option><option>Mantenimiento o reparación</option><option>Equipos y productos</option><option>Solución para varias sucursales</option><option>Otro asunto</option></select>
+        <select id="contactInterest" name="interest"><option>Construcción de alberca</option><option>Mantenimiento o reparación</option><option>Equipos y productos</option><option>Otro asunto</option></select>
       </label>
       <label>Mensaje<textarea id="contactMessage" name="message" rows="3" maxlength="700" placeholder="Cuéntanos brevemente qué necesitas"></textarea></label>
       <button class="button button-dark" type="submit">Preparar solicitud <span>↗</span></button>
