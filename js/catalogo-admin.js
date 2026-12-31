@@ -1,6 +1,7 @@
 (()=> {
  const cfg=window.CC_CATALOGO,db=supabase.createClient(cfg.url,cfg.key),$=id=>document.getElementById(id);
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const withTimeout=(promise,label,ms=15000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' tardó demasiado. Revisa la conexión e intenta nuevamente.')),ms))]);
  // Mostrar/ocultar contraseñas sin alterar el valor escrito.
  document.querySelectorAll('input[type="password"]').forEach(input=>{
   const label=input.closest('label');
@@ -22,8 +23,8 @@
  const tables={products:'cc_catalog_products',categories:'cc_catalog_categories',promos:'cc_catalog_promotions',services:'cc_catalog_services',projects:'cc_catalog_projects'};
  const arrays=()=>({products,categories:cats,promos,services,projects});
  async function refresh(){
-  for(const [k,t] of Object.entries(tables)){const {data,error}=await db.from(t).select('*').order('created_at',{ascending:false});if(error)throw error;if(k==='products')products=data||[];else if(k==='categories')cats=data||[];else if(k==='promos')promos=data||[];else if(k==='services')services=data||[];else projects=data||[]}
-  const s=await db.from('cc_catalog_settings').select('*').eq('id',1).single();if(s.error)throw s.error;settings=s.data;render();$('dashboard').hidden=false;$('login').hidden=true;
+  for(const [k,t] of Object.entries(tables)){const {data,error}=await withTimeout(db.from(t).select('*').order('created_at',{ascending:false}),'La carga de '+t,12000);if(error)throw error;if(k==='products')products=data||[];else if(k==='categories')cats=data||[];else if(k==='promos')promos=data||[];else if(k==='services')services=data||[];else projects=data||[]}
+  const s=await withTimeout(db.from('cc_catalog_settings').select('*').eq('id',1).single(),'La carga de configuración',12000);if(s.error)throw s.error;settings=s.data;render();$('dashboard').hidden=false;$('login').hidden=true;
  }
  function render(){list('products',products,'name');list('categories',cats,'name');list('promos',promos,'title');list('services',services,'title');list('projects',projects,'title');const f=$('settingsForm');Object.keys(settings).forEach(k=>{if(f.elements[k])f.elements[k].value=settings[k]??''})}
  function list(k,arr,title){
@@ -69,14 +70,14 @@
  }
  async function toggle(k,id){const x=arrays()[k].find(z=>z.id===id);const {error}=await db.from(tables[k]).update({active:x.active===false}).eq('id',id);if(error)return alert(error.message);await refresh()}
  const buttonBusy=(button,busy,label)=>{if(!button)return;if(busy){button.dataset.originalText=button.textContent;button.disabled=true;button.textContent=label}else{button.disabled=false;button.textContent=button.dataset.originalText||label}};
- async function requireAdmin(){const {data:userData,error:userError}=await db.auth.getUser();if(userError||!userData.user?.id)throw new Error('No se pudo verificar la sesión. Inicia sesión otra vez.');const {data:membership,error}=await db.from('cc_catalog_admins').select('user_id').eq('user_id',userData.user.id).maybeSingle();if(error)throw new Error('No se pudieron comprobar los permisos: '+error.message);if(!membership)throw new Error('Esta cuenta no tiene autorización para administrar el catálogo.');return true}
+ async function requireAdmin(){const {data:userData,error:userError}=await withTimeout(db.auth.getUser(),'La verificación de sesión',12000);if(userError||!userData.user?.id)throw new Error('No se pudo verificar la sesión. Inicia sesión otra vez.');const {data:membership,error}=await withTimeout(db.from('cc_catalog_admins').select('user_id').eq('user_id',userData.user.id).maybeSingle(),'La comprobación de permisos',12000);if(error)throw new Error('No se pudieron comprobar los permisos: '+error.message);if(!membership)throw new Error('Esta cuenta no tiene autorización para administrar el catálogo.');return true}
  $('loginForm').onsubmit=async e=>{
   e.preventDefault();const form=e.currentTarget,button=form.querySelector('button'),msg=$('loginMsg');
   buttonBusy(button,true,'Verificando…');msg.textContent='Conectando con Supabase…';
   try{
    const fd=new FormData(form),email=String(fd.get('email')||'').trim().toLowerCase(),password=String(fd.get('password')||'');
    if(!email||!password)throw new Error('Escribe tu correo y contraseña.');
-   const {error}=await db.auth.signInWithPassword({email,password});
+   const {error}=await withTimeout(db.auth.signInWithPassword({email,password}),'La validación de acceso',15000);
    if(error)throw new Error(error.message);
    msg.textContent='Sesión iniciada. Comprobando autorización…';
    await requireAdmin();
@@ -163,7 +164,7 @@
   const recoveryFlow=params.get('type')==='recovery'||new URLSearchParams(location.search).get('recovery')==='1';
   $('loginMsg').textContent='Comprobando sesión…';
   try{
-   const {data,error}=await db.auth.getSession();if(error)throw error;
+   const {data,error}=await withTimeout(db.auth.getSession(),'La comprobación inicial de sesión',12000);if(error)throw error;
    if(data.session&&(inviteFlow||recoveryFlow)){
     $('login').hidden=true;$('dashboard').hidden=true;$('setPassword').hidden=false;
     $('setPassword').querySelector('h1').textContent=inviteFlow?'Activa tu acceso':'Restablece tu contraseña';
