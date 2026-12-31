@@ -81,7 +81,7 @@
   if(password.length<8){msg.textContent='La contraseña debe tener al menos 8 caracteres.';return}
   if(password!==confirm){msg.textContent='Las contraseñas no coinciden.';return}
   buttonBusy(button,true,'Guardando contraseña…');msg.textContent='Guardando tu contraseña segura…';
-  try{const {error}=await db.auth.updateUser({password});if(error)throw error;await requireAdmin();history.replaceState({},document.title,location.pathname);msg.textContent='Contraseña guardada. Abriendo el administrador…';await refresh();$('setPassword').hidden=true}
+  try{const {error}=await db.auth.updateUser({password});if(error)throw error;const claim=await db.rpc('cc_claim_catalog_admin_invite');if(claim.error)throw claim.error;if(claim.data!==true)throw new Error('No se pudo confirmar la invitación de administrador.');await requireAdmin();history.replaceState({},document.title,location.pathname);msg.textContent='Contraseña guardada. Abriendo el administrador…';await refresh();$('setPassword').hidden=true}
   catch(err){msg.textContent='No se pudo activar el acceso: '+(err?.message||'El enlace pudo vencer. Solicita una nueva invitación.')}
   finally{buttonBusy(button,false,'Guardar contraseña y entrar')}
  };
