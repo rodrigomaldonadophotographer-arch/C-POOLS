@@ -1,166 +1,119 @@
 <!doctype html>
 <html lang="es-MX">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071b2b">
-  <meta name="description" content="C&C Albercas y Más: construcción, mantenimiento y equipamiento para albercas.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="images/icon-192.png" type="image/png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=5">
-  <title>C&amp;C Albercas y Más | Soluciones para albercas</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b2b">
+<meta name="description" content="C&C Albercas y Más. Construcción, mantenimiento, reparación, rehabilitación y equipamiento para albercas.">
+<title>C&C Albercas y Más | Soluciones para tu alberca</title>
+<link rel="icon" href="images/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/catalogo.css">
 </head>
 <body>
-  <div class="demo-ribbon"><span class="demo-dot"></span> C&amp;C ALBERCAS Y MÁS <span class="ribbon-divider">/</span> SERVICIOS Y EQUIPOS PARA ALBERCAS</div>
-  <header class="site-header">
-    <a class="brand" href="#inicio" aria-label="C&C Albercas y Más, inicio">
-      <img src="images/logo-cc.png" alt="C&C Albercas y Más" width="205" height="62">
-    </a>
-    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir menú"><span></span><span></span></button>
-    <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
-      <a href="#servicios">Servicios</a>
-      <a href="#equipos">Equipos</a>
-      <a href="#proyectos">Proyectos</a>
-      <a href="#proceso">Asesoría</a>
-    </nav>
-  </header>
-
-  <main>
-    <section class="hero" id="inicio">
-      <div class="hero-image" aria-hidden="true"></div>
-      <div class="hero-shade" aria-hidden="true"></div>
-      <div class="hero-content">
-        <p class="eyebrow"><span class="eyebrow-line"></span> C&amp;C ALBERCAS Y MÁS <span class="eyebrow-rule"></span> SOLUCIONES PARA DISFRUTAR</p>
-        <h1>Todo para tu alberca.<br><em>Todo bajo control.</em></h1>
-        <p class="hero-lede">Construcción, mantenimiento y equipamiento para disfrutar cada espacio. </p>
-        <div class="hero-buttons">
-          <a class="button button-light" href="#servicios">Conocer servicios <span>↓</span></a>
-          <button class="text-button open-contact" type="button">Solicitar información <span>↗</span></button>
-        </div>
-        <div class="hero-footnote"><span>CALIDAD</span><i></i><span>CONFIANZA</span><i></i><span>EXPERIENCIA</span></div>
+<header class="top">
+  <a class="brand" href="#inicio" aria-label="C&C Albercas y Más"><img id="brandLogo" src="images/logo-cc.png" alt="C&C Albercas y Más"></a>
+  <nav id="mainNav" aria-label="Navegación principal">
+    <a href="#servicios">Servicios</a><a href="#equipos">Equipamiento</a><a href="#proyectos">Proyectos</a><a href="#nosotros">Nosotros</a>
+    <button id="quoteOpen" class="quote-pill">Mi cotización <b id="quoteCount">0</b></button>
+    <a class="nav-whatsapp" id="navWhats" href="#contacto" target="_blank" rel="noopener">WhatsApp ↗</a>
+  </nav>
+  <button id="menuBtn" class="menu" aria-label="Abrir menú" aria-expanded="false">☰</button>
+</header>
+<main>
+  <section class="hero" id="inicio">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-copy">
+      <span class="eyebrow">C&C ALBERCAS Y MÁS <i></i> SOLUCIONES PARA DISFRUTAR</span>
+      <h1>Todo para tu alberca.<br><em>Calidad que se disfruta.</em></h1>
+      <p id="tagline">Construcción, mantenimiento y equipamiento para disfrutar cada espacio.</p>
+      <div class="hero-actions">
+        <a class="cta cta-light" id="heroWhats" href="#contacto" target="_blank" rel="noopener">Cuéntanos qué necesitas <span>↗</span></a>
+        <a class="text-link" href="#equipos">Explorar equipos <span>↓</span></a>
       </div>
-      <div class="hero-side-note"><span>01</span><i></i><span>AGUA · DISEÑO · BIENESTAR</span></div>
-      <a class="scroll-cue" href="#presentacion" aria-label="Desplazarse hacia abajo"><span></span> DESCUBRIR</a>
-    </section>
+      <div class="hero-footnote"><span>CALIDAD</span><i></i><span>CONFIANZA</span><i></i><span>EXPERIENCIA</span></div>
+    </div>
+    <a class="scroll-cue" href="#presentacion">DESCUBRIR <span>↓</span></a>
+  </section>
 
-    <section class="intro section-shell" id="presentacion">
-      <div class="intro-kicker"><span>01</span><p>UNA VISIÓN COMPLETA DEL AGUA</p></div>
-      <div class="intro-main">
-        <h2>Un espacio bien pensado<br><em>se disfruta por años.</em></h2>
-        <div class="intro-copy"><span class="small-rule"></span><p>Desde la idea inicial hasta el cuidado diario, cada detalle aporta al funcionamiento y la experiencia de una alberca.</p><a href="#servicios" class="inline-link">Conoce las soluciones <span>↘</span></a></div>
+  <section id="promos" class="promos" hidden>
+    <div class="section-head"><span>OPORTUNIDADES C&C</span><h2>Promociones vigentes</h2></div>
+    <div id="promoGrid" class="promo-grid"></div>
+  </section>
+
+  <section class="intro section" id="presentacion">
+    <div class="section-kicker"><span>01</span> UNA VISIÓN COMPLETA DEL AGUA</div>
+    <div class="intro-main">
+      <h2>Un espacio bien pensado<br><em>se disfruta por años.</em></h2>
+      <div class="intro-copy"><span class="small-rule"></span><p>Desde la construcción hasta el cuidado diario, te ayudamos a mantener tu alberca en las mejores condiciones y a elegir el equipo adecuado.</p><a href="#servicios" class="inline-link">Conoce nuestras soluciones ↘</a></div>
+    </div>
+  </section>
+
+  <section id="servicios" class="section services">
+    <div class="section-head split-head">
+      <div><span>02 / SERVICIOS ESPECIALIZADOS</span><h2>Soluciones para<br><em>cada etapa.</em></h2></div>
+      <p>Construimos, cuidamos y renovamos espacios acuáticos. Cuéntanos sobre tu proyecto y te orientamos sobre el siguiente paso.</p>
+    </div>
+    <div id="serviceGrid" class="service-grid"></div>
+  </section>
+
+  <section id="equipos" class="equipment-showcase">
+    <div class="section inner">
+      <div class="section-head split-head dark-head">
+        <div><span>03 / EQUIPO Y TECNOLOGÍA</span><h2>El equipo correcto<br><em>hace la diferencia.</em></h2></div>
+        <p>Conoce algunas de las líneas y equipos de referencia. También podemos orientarte sobre calentadores, accesorios y soluciones para las necesidades de tu alberca.</p>
       </div>
-    </section>
-
-    <section class="services section-shell" id="servicios">
-      <div class="section-heading">
-        <div><div class="section-kicker"><span>02</span> SERVICIOS ESPECIALIZADOS</div><h2>Soluciones para<br><em>cada etapa.</em></h2></div>
-        <p class="section-intro">Un recorrido sencillo por las principales áreas de trabajo. La selección final se adapta a los servicios que la empresa quiera destacar.</p>
+      <div id="featuredSection" class="featured-block" hidden>
+        <div class="featured-label"><span>SELECCIÓN C&C</span><span>PRODUCTOS DESTACADOS</span></div>
+        <div id="featured" class="product-grid featured-grid"></div>
       </div>
-      <div class="service-layout" id="serviceGrid"></div>
-    </section>
+      <div class="equipment-note"><span>¿Buscas bombas, calentadores, filtros o accesorios?</span><a id="equipmentWhats" href="#contacto" target="_blank" rel="noopener">Pide asesoría por WhatsApp ↗</a></div>
+    </div>
+  </section>
 
-    <section class="equipment-showcase" id="equipos">
-      <div class="section-shell">
-        <div class="equipment-heading">
-          <div><div class="section-kicker light-kicker"><span>03</span> EQUIPO Y TECNOLOGÍA</div><h2>El corazón de una<br><em>alberca extraordinaria.</em></h2></div>
-          <p>Una selección visual de líneas y equipos compartidos como referencia. Modelos, características, existencias y precios se definirán con la empresa.</p>
-        </div>
-        <div class="product-toolbar">
-          <div class="filter-list" id="productFilters" role="group" aria-label="Filtrar equipos"></div>
-          <span class="demo-label"><i></i> REFERENCIAS DE MUESTRA</span>
-        </div>
-        <div class="product-grid" id="productGrid"></div>
-      </div>
-    </section>
+  <section id="catalogo" class="section catalog-section">
+    <div class="section-head">
+      <span>04 / CATÁLOGO DE EQUIPOS</span><h2>Encuentra lo que necesitas.</h2>
+      <p>Filtra por categoría o busca directamente el equipo que tienes en mente.</p>
+    </div>
+    <div id="filters" class="filters"></div>
+    <div class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar bombas, filtros, equipos…"></div>
+    <div id="bestSection" hidden><div class="section-head subhead"><span>LOS FAVORITOS</span><h2>Más solicitados</h2></div><div id="bestsellers" class="product-grid"></div></div>
+    <div class="section-head subhead"><span>CATÁLOGO COMPLETO</span><h2>Todos los equipos</h2></div>
+    <div id="products" class="product-grid"></div>
+    <div id="empty" class="empty" hidden>No encontramos equipos con esa búsqueda.</div>
+  </section>
 
-    <section class="portfolio section-shell" id="proyectos">
-      <div class="section-heading portfolio-heading">
-        <div><div class="section-kicker"><span>04</span> TRABAJOS REALIZADOS</div><h2>Espacios que invitan<br><em>a quedarse.</em></h2></div>
-        <p class="section-intro">Conoce tres espacios que muestran distintas formas de disfrutar el agua. Las fotografías pueden ampliarse para apreciar cada detalle.</p>
-      </div>
-      <div class="portfolio-grid">
-        <article class="portfolio-card portfolio-feature">
-          <img src="proyectos/alberca-muro-verde.jpg" alt="Alberca con muro vegetal, cascada de piedra y tobogán">
-          <div class="portfolio-caption"><span>PROYECTO DESTACADO</span><h3>Un espacio para disfrutar en familia</h3></div>
-          <span class="portfolio-number">01</span>
-        </article>
-        <article class="portfolio-card">
-          <img src="proyectos/alberca-residencial-amplia.jpg" alt="Alberca residencial amplia junto a una terraza">
-          <div class="portfolio-caption"><span>DISEÑO RESIDENCIAL</span><h3>Agua y convivencia</h3></div>
-          <span class="portfolio-number">02</span>
-        </article>
-        <article class="portfolio-card">
-          <img src="proyectos/alberca-cascada-residencial.jpg" alt="Alberca residencial con muro de piedra y cascada">
-          <div class="portfolio-caption"><span>DETALLE EN PIEDRA</span><h3>El sonido de una cascada</h3></div>
-          <span class="portfolio-number">03</span>
-        </article>
-      </div>
-    </section>
+  <section id="proyectos" class="section projects-section">
+    <div class="section-head split-head">
+      <div><span>05 / TRABAJOS Y PROYECTOS</span><h2>Espacios que invitan<br><em>a quedarse.</em></h2></div>
+      <p>Una muestra visual de espacios acuáticos, ideas y soluciones para disfrutar cada alberca.</p>
+    </div>
+    <div id="projectGrid" class="project-grid"></div>
+  </section>
 
+  <section id="nosotros" class="about-section">
+    <div class="about-photo"></div>
+    <div class="about-copy"><span class="eyebrow">C&C ALBERCAS Y MÁS</span><h2>Experiencia, atención<br><em>y soluciones para tu alberca.</em></h2><p id="aboutText">Construcción, mantenimiento, reparación, rehabilitación y equipamiento para albercas.</p><a class="inline-link" href="#contacto">Hablemos de tu proyecto ↗</a></div>
+  </section>
 
+  <section id="contacto" class="contact-section">
+    <div><span class="eyebrow">ESTAMOS PARA AYUDARTE</span><h2>¿Qué necesita<br>tu alberca?</h2><p>Escríbenos directamente. Cuéntanos qué buscas y te ayudamos a encontrar la solución adecuada.</p></div>
+    <div class="contact-card"><span>ATENCIÓN DIRECTA</span><p id="contactPhone"></p><p id="contactEmail"></p><p id="contactAddress"></p><a id="contactWhats" class="cta cta-light" href="#contacto" target="_blank" rel="noopener">Contactar por WhatsApp ↗</a></div>
+  </section>
+</main>
+<footer><img src="images/logo-cc.png" alt="C&C Albercas y Más"><span>© <span id="year"></span> C&C Albercas y Más</span><a href="admin.html">Administración ↗</a></footer>
 
-    <section class="branch-solution section-shell" id="solucion-empresa" hidden style="display:none!important">
-      <div class="section-heading">
-        <div><div class="section-kicker"><span>05</span> PROPUESTA PARA EMPRESAS</div><h2>Una empresa.<br><em>Todas sus sucursales.</em></h2></div>
-        <p class="section-intro">Una propuesta de administración conectada para negocios que necesitan controlar su operación desde un solo lugar, sin perder de vista lo que sucede en cada sucursal.</p>
-      </div>
-      <div class="branch-grid">
-        <article id="modulo-inventario"><span>01 / INVENTARIO</span><h3>Multiinventario</h3><p>Almacén central e inventario por sucursal, con registro de entradas, salidas y traspasos entre ubicaciones.</p></article>
-        <article id="modulo-caja"><span>02 / OPERACIÓN</span><h3>Multicaja</h3><p>Registro de operaciones por sucursal y consulta consolidada para tener una visión general del negocio.</p></article>
-        <article id="modulo-edicion"><span>03 / CATÁLOGO</span><h3>Edición de productos</h3><p>Administración de productos, servicios, fotografías, categorías, precios y contenido publicado.</p></article>
-        <article id="modulo-administracion"><span>04 / DIRECCIÓN</span><h3>Administración central</h3><p>Visibilidad de las sucursales, seguimiento de movimientos y permisos de acuerdo con las responsabilidades del equipo.</p></article>
-      </div>
-      <p class="branch-note">La solución se define después de conocer la operación, las sucursales y los procesos actuales de C&amp;C. Esta sección presenta una propuesta; no representa módulos ya habilitados.</p>
-      <button class="button button-dark open-contact" type="button">Solicitar diagnóstico operativo <span>↗</span></button>
-    </section>
-
-    <section class="process section-shell" id="proceso">
-      <div class="process-title"><div class="section-kicker"><span>06</span> CÓMO EMPEZAR</div><h2>Un buen proyecto<br><em>comienza conversando.</em></h2><p>Conocemos tu necesidad, revisamos el alcance y definimos el siguiente paso.</p></div>
-      <div class="process-steps"><article><span>01</span><h3>Cuéntanos tu idea</h3><p>Construcción, mejora, mantenimiento o equipo.</p></article><article><span>02</span><h3>Revisamos opciones</h3><p>La solución se define de acuerdo con cada espacio.</p></article><article><span>03</span><h3>Preparamos el siguiente paso</h3><p>Recibe orientación para definir materiales, equipo y alcance.</p></article></div>
-    </section>
-
-    <section class="closing-cta">
-      <div class="closing-orbit orbit-one"></div><div class="closing-orbit orbit-two"></div>
-      <div class="closing-inner"><p class="section-kicker light-kicker"><span>06</span> C&amp;C ALBERCAS Y MÁS</p><h2>Tu próximo gran<br><em>momento empieza aquí.</em></h2><p>Conversemos sobre tu proyecto, tus equipos y productos para albercas.</p><button class="button button-light open-contact" type="button">Solicitar información <span>↗</span></button></div>
-      <div class="closing-watermark">C<span>&amp;</span>C</div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <a class="footer-brand" href="#inicio"><img src="images/logo-cc.png" alt="C&C Albercas y Más" width="205" height="62"></a>
-    <p>CALIDAD <i></i> CONFIANZA <i></i> EXPERIENCIA</p>
-    <span class="bd-credit">BARRIO DIGITAL</span>
-  </footer>
-
-  <div class="sample-note"><span>i</span><p><b>Versión de evaluación.</b> Las fichas y equipos son referencias; precios y existencias deben confirmarse con C&amp;C.</p></div>
-
-  <dialog class="info-dialog" id="infoDialog" aria-labelledby="dialogTitle">
-    <button class="dialog-close" type="button" aria-label="Cerrar ventana">×</button>
-    <div class="dialog-symbol">C&amp;C</div>
-    <p class="dialog-eyebrow" id="dialogEyebrow">SOLICITUD DE INFORMACIÓN</p>
-    <h2 id="dialogTitle">Hablemos de tu proyecto</h2>
-    <p id="dialogDescription">Déjanos tus datos y prepara una solicitud para el equipo de C&amp;C.</p>
-    <form id="contactForm" class="contact-form">
-      <label>Nombre<input id="contactName" name="name" autocomplete="name" required maxlength="90" placeholder="Tu nombre"></label>
-      <label>Teléfono<input id="contactPhone" name="phone" autocomplete="tel" required maxlength="30" placeholder="Tu teléfono"></label>
-      <label>¿Qué necesitas?
-        <select id="contactInterest" name="interest"><option>Construcción de alberca</option><option>Mantenimiento o reparación</option><option>Equipos y productos</option><option>Otro asunto</option></select>
-      </label>
-      <label>Mensaje<textarea id="contactMessage" name="message" rows="3" maxlength="700" placeholder="Cuéntanos brevemente qué necesitas"></textarea></label>
-      <button class="button button-dark" type="submit">Preparar solicitud <span>↗</span></button>
-      <p class="contact-help">Se abrirá tu aplicación de correo para enviar la solicitud. Revisa el destinatario antes de enviarla.</p>
-    </form>
-    <div class="dialog-meta" id="dialogMeta">Precios, disponibilidad y alcance por confirmar con C&amp;C.</div>
-    <button class="button button-dark dialog-action" type="button">Cerrar <span>✓</span></button>
-  </dialog>
-
-  <button class="sound-button" id="soundToggle" type="button" aria-pressed="false" aria-label="Activar ambiente"><span>♫</span><b>Ambiente</b><small>APAGADO</small></button>
-  <!-- Supabase se conectará al proyecto dedicado de C&C después de su autorización. -->
-  <script src="js/app.js?v=5"></script>
-  <script src="js/ambiente.js?v=4"></script>
-  <script src="js/galeria.js?v=4"></script>
+<dialog id="productDialog"><button class="close" data-close aria-label="Cerrar">×</button><div id="productDetail"></div></dialog>
+<dialog id="requestDialog"><button class="close" data-close aria-label="Cerrar">×</button><div class="quote-content"><span class="section-kicker">ATENCIÓN PERSONALIZADA C&C</span><h2 id="requestTitle">Solicitar información</h2><p id="requestIntro" class="fine">Completa los datos para atender tu solicitud.</p><div id="requestContext" class="request-context"></div><form id="requestForm"><div id="requestFields" class="request-fields"></div><div class="request-contact"><label>Nombre completo<input name="name" autocomplete="name" required></label><label>Teléfono / WhatsApp<input name="phone" type="tel" autocomplete="tel" required></label><label>Correo electrónico (opcional)<input name="email" type="email" autocomplete="email"></label><label>Ciudad<input name="city" autocomplete="address-level2" required></label></div><button id="requestSubmit" class="cta cta-light" type="submit">Enviar solicitud ↗</button><p class="fine">Tus datos se utilizarán únicamente para atender esta solicitud.</p></form></div></dialog>
+<a id="floatWhats" class="float-whatsapp" href="#contacto" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp"><span>◔</span> WhatsApp</a>
+<button id="musicToggle" class="music-toggle" type="button" aria-label="Reproducir música de ambiente" aria-pressed="false"><span aria-hidden="true">♫</span><span id="musicLabel">Música</span></button>
+<audio id="ambientMusic" src="music/ambiente.mp3" preload="none" loop></audio>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/catalogo-config.js"></script>
+<script src="js/catalogo.js"></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js'));}</script>
 </body>
 </html>
