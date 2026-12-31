@@ -1,6 +1,6 @@
 (()=> {
  const cfg=window.CC_CATALOGO,db=supabase.createClient(cfg.url,cfg.key);
- let products=[],categories=[],services=[],projects=[],settings={},request={type:'quote',kind:'general',item:null},currentCategoryIds=null;
+ let products=[],categories=[],services=[],projects=[],settings={},request={type:'quote',kind:'general',item:null},currentCategoryIds=null,currentDepartment='';
  const $=id=>document.getElementById(id);
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const money=n=>n==null?'Consultar precio':new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n);
@@ -30,7 +30,7 @@
   if(settings.cover_url)$('heroBg').style.backgroundImage='linear-gradient(90deg,#03121fee 0%,#03121fb8 48%,#03121f20 100%),url("'+settings.cover_url+'")';
   const wa=whatsapp();
   ['contactWhats','heroWhats','navWhats','floatWhats'].forEach(id=>{const el=$(id);if(el)el.href=wa});
-  renderFilters();renderProducts(products);renderServicesProjects();$('year').textContent=new Date().getFullYear();
+  renderFilters();renderServicesProjects();$('catalogo').hidden=true;$('year').textContent=new Date().getFullYear();
  }
  function renderPromos(promos){
   $('promos').hidden=!promos.length;
@@ -39,7 +39,7 @@
  function renderServicesProjects(){
   $('serviceGrid').innerHTML=services.map((x,i)=>'<article class="service-card"><img src="'+safe(x.image_url||'images/fondo-albercas.jpg')+'" alt="'+safe(x.title)+'" loading="lazy"><div class="service-info"><small>0'+(i+1)+' / SERVICIO</small><h3>'+safe(x.title)+'</h3><p>'+safe(x.description)+'</p><button class="service-quote" data-service="'+safe(x.id)+'">Cotizar servicio ↗</button></div></article>').join('');
   $('projectGrid').innerHTML=projects.map(x=>'<article class="project-card"><img src="'+safe(x.image_url||'images/proyectos/alberca-residencial-moderna.jpg')+'" alt="'+safe(x.title)+'" loading="lazy"><div class="project-caption"><h3>'+safe(x.title)+'</h3><p>'+safe(x.description)+'</p><button data-project="'+safe(x.id)+'">Cotizar proyecto ↗</button></div></article>').join('');
-  $('servicios').hidden=!services.length;$('proyectos').hidden=!projects.length;
+  $('servicios').hidden=true;$('proyectos').hidden=!projects.length;
   document.querySelectorAll('[data-service]').forEach(b=>b.onclick=()=>{const x=services.find(v=>v.id===b.dataset.service);if(x)openRequest('quote','service',x)});
   document.querySelectorAll('[data-project]').forEach(b=>b.onclick=()=>{const x=projects.find(v=>v.id===b.dataset.project);if(x)openRequest('quote','project',x)});
  }
@@ -49,22 +49,53 @@
   renderProducts(currentCategoryIds?products.filter(p=>currentCategoryIds.includes(p.category_id)):products);
  }
  function openDepartment(type){
-  const names=categories.map(c=>({id:c.id,name:c.name.toLowerCase()}));
-  let selected=[];
-  if(type==='equipment')selected=names.filter(c=>/bomba|filtraci|control inteligente|equipo/.test(c.name)).map(c=>c.id);
-  if(type==='chemicals')selected=names.filter(c=>/qu[ií]mic/.test(c.name)).map(c=>c.id);
-  if(type==='accessories')selected=names.filter(c=>/accesorio|limpieza/.test(c.name)).map(c=>c.id);
-  currentCategoryIds=selected;
-  $('filters').querySelectorAll('button').forEach(b=>b.classList.toggle('active',selected.length===1&&b.dataset.cat===selected[0]));
-  $('search').value='';
-  const list=selected.length?products.filter(p=>selected.includes(p.category_id)):[];
-  renderProducts(list);
-  $('catalogo').scrollIntoView({behavior:'smooth',block:'start'});
+  currentDepartment=type;
+  const titles={equipment:'Equipos para albercas',chemicals:'Productos',accessories:'Accesorios y limpieza',services:'Servicios'};
+  $('departmentTitle').textContent=titles[type]||'Catálogo';
+  $('departmentSubtitle').textContent=type==='services'?'Conoce nuestros servicios y solicita atención directa.':'Consulta únicamente los artículos publicados en esta sección.';
+  $('departmentSearch').value='';
+  $('departmentFilters').innerHTML='';
+  $('departmentProducts').className=type==='services'?'service-grid department-service-grid':'product-grid';
+  if(type==='services'){
+   $('departmentSearch').parentElement.hidden=true;
+   renderDepartmentServices(services);
+  }else{
+   $('departmentSearch').parentElement.hidden=false;
+   const names=categories.map(c=>({id:c.id,name:c.name.toLowerCase()}));
+   let selected=[];
+   if(type==='equipment')selected=names.filter(c=>/bomba|filtraci|control inteligente|equipo/.test(c.name)).map(c=>c.id);
+   if(type==='chemicals')selected=names.filter(c=>/qu[ií]mic/.test(c.name)).map(c=>c.id);
+   if(type==='accessories')selected=names.filter(c=>/accesorio|limpieza/.test(c.name)).map(c=>c.id);
+   currentCategoryIds=selected;
+   $('departmentFilters').innerHTML='<button class="active" data-dept-cat="all">Todos</button>'+categories.filter(c=>selected.includes(c.id)).map(c=>'<button data-dept-cat="'+c.id+'">'+safe(c.name)+'</button>').join('');
+   $('departmentFilters').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    $('departmentFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
+    const list=b.dataset.deptCat==='all'?products.filter(p=>selected.includes(p.category_id)):products.filter(p=>p.category_id===b.dataset.deptCat);
+    renderDepartmentProducts(list);
+   });
+   renderDepartmentProducts(products.filter(p=>selected.includes(p.category_id)));
+  }
+  $('departmentDialog').showModal();
+ }
+ function renderDepartmentProducts(list){
+  $('departmentProducts').className='product-grid';
+  $('departmentProducts').innerHTML=list.map(card).join('');
+  $('departmentEmpty').hidden=!!list.length;
+  $('departmentEmpty').textContent='Esta sección todavía no tiene productos publicados.';
+  $('departmentProducts').querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>detail(b.dataset.detail));
+ }
+ function renderDepartmentServices(list){
+  $('departmentProducts').className='service-grid department-service-grid';
+  $('departmentProducts').innerHTML=list.map((x,i)=>'<article class="service-card"><img src="'+safe(x.image_url||'images/fondo-albercas.jpg')+'" alt="'+safe(x.title)+'" loading="lazy"><div class="service-info"><small>0'+(i+1)+' / SERVICIO</small><h3>'+safe(x.title)+'</h3><p>'+safe(x.description)+'</p><button class="service-quote" data-department-service="'+safe(x.id)+'">Solicitar información ↗</button></div></article>').join('');
+  $('departmentEmpty').hidden=!!list.length;
+  $('departmentEmpty').textContent='Próximamente publicaremos nuestros servicios.';
+  $('departmentProducts').querySelectorAll('[data-department-service]').forEach(b=>b.onclick=()=>{const x=services.find(v=>v.id===b.dataset.departmentService);if(x)openRequest('quote','service',x)});
  }
  function renderFilters(){
   $('filters').innerHTML='<button class="active" data-cat="all">Todos</button>'+categories.map(c=>'<button data-cat="'+c.id+'">'+safe(c.name)+'</button>').join('');
   $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('search').value='';applyCategory(b.dataset.cat); });
-  document.querySelectorAll('[data-department]').forEach(a=>a.addEventListener('click',()=>{const type=a.dataset.department;if(type!=='services')openDepartment(type);}));
+  document.querySelectorAll('[data-department]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openDepartment(a.dataset.department);}));
+  document.querySelectorAll('a[href="#servicios"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openDepartment('services');}));
  }
  function card(p){
   return '<article class="product-card"><img src="'+safe(p.image_url||'images/logo-cc.png')+'" alt="'+safe(p.name)+'" loading="lazy"><div class="product-info"><small>'+safe(categories.find(c=>c.id===p.category_id)?.name||'C&C')+'</small><h3>'+safe(p.name)+'</h3><p>'+safe(p.description)+'</p><b>'+safe(priceText(p))+'</b><br><button data-detail="'+p.id+'">Ver información ↗</button></div></article>';
