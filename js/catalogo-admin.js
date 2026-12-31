@@ -70,18 +70,53 @@
   finally{buttonBusy(button,false,'Entrar')}
  };
  $('showRecovery').onclick=()=>{$('recoveryForm').hidden=!$('recoveryForm').hidden};
+ let recoveryTimer=null;
+ function startRecoveryCooldown(seconds){
+  const button=$('recoveryForm').querySelector('button'),msg=$('loginMsg');
+  let remaining=Math.max(1,Math.min(120,Number(seconds)||20));
+  if(recoveryTimer)clearInterval(recoveryTimer);
+  button.disabled=true;
+  const tick=()=>{button.textContent='Espera '+remaining+' s';if(remaining<=0){clearInterval(recoveryTimer);recoveryTimer=null;button.disabled=false;button.textContent='Enviar recuperación';return}remaining--};
+  tick();recoveryTimer=setInterval(tick,1000);
+ }
  $('recoveryForm').onsubmit=async e=>{
-  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button'),msg=$('loginMsg');buttonBusy(button,true,'Enviando…');msg.textContent='Solicitando recuperación…';
-  try{const email=String(new FormData(form).get('email')||'').trim().toLowerCase();const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://rodrigomaldonadophotographer-arch.github.io/C-POOLS/admin.html?recovery=1'});if(error)throw error;msg.textContent='Si el correo corresponde a una cuenta, recibirás un enlace para restablecer tu contraseña.'}
-  catch(err){msg.textContent='No se pudo enviar la recuperación: '+(err?.message||'Error inesperado.')}
-  finally{buttonBusy(button,false,'Enviar recuperación')}
+  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button'),msg=$('loginMsg');
+  if(button.disabled)return;
+  buttonBusy(button,true,'Enviando…');msg.textContent='Solicitando recuperación…';
+  let cooldown=20;
+  try{
+   const email=String(new FormData(form).get('email')||'').trim().toLowerCase();
+   const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://rodrigomaldonadophotographer-arch.github.io/C-POOLS/admin.html?recovery=1'});
+   if(error)throw error;
+   msg.textContent='Solicitud aceptada por Supabase. Si la cuenta existe, el correo llegará cuando el servicio de correo esté disponible. Revisa también Spam.';
+  }catch(err){
+   const detail=String(err?.message||'Error inesperado.');
+   const wait=detail.match(/after\\s+(\\d+)\\s+seconds?/i);
+   if(wait)cooldown=Math.max(20,Number(wait[1]));
+   msg.textContent=/security purposes|rate limit|too many requests|429/i.test(detail)
+    ?'Supabase limitó los intentos. Espera '+cooldown+' segundos antes de volver a solicitarlo.'
+    :'No se pudo solicitar la recuperación: '+detail;
+  }finally{
+   buttonBusy(button,false,'Enviar recuperación');
+   startRecoveryCooldown(cooldown);
+  }
  };
  $('setPasswordForm').onsubmit=async e=>{
   e.preventDefault();const form=e.currentTarget,button=form.querySelector('button'),msg=$('setPasswordMsg'),fd=new FormData(form),password=String(fd.get('password')||''),confirm=String(fd.get('confirmPassword')||'');
   if(password.length<8){msg.textContent='La contraseña debe tener al menos 8 caracteres.';return}
   if(password!==confirm){msg.textContent='Las contraseñas no coinciden.';return}
   buttonBusy(button,true,'Guardando contraseña…');msg.textContent='Guardando tu contraseña segura…';
-  try{const {error}=await db.auth.updateUser({password});if(error)throw error;const {data:accepted,error:acceptError}=await db.functions.invoke('cc-accept-catalog-admin-invite',{body:{}});if(acceptError){let detail=acceptError.message;try{const payload=await acceptError.context.json();detail=payload.error||detail}catch{}throw new Error(detail)}if(!accepted?.ok)throw new Error(accepted?.error||'No se pudo confirmar la invitación.');await requireAdmin();history.replaceState({},document.title,location.pathname);msg.textContent='Contraseña guardada. Abriendo el administrador…';await refresh();$('setPassword').hidden=true}
+  try{
+   const {error}=await db.auth.updateUser({password});if(error)throw error;
+   const flowParams=new URLSearchParams(location.hash.replace(/^#/,'')),queryParams=new URLSearchParams(location.search);
+   const isInvite=flowParams.get('type')==='invite'||queryParams.get('invite')==='1';
+   if(isInvite){
+    const {data:accepted,error:acceptError}=await db.functions.invoke('cc-accept-catalog-admin-invite',{body:{}});
+    if(acceptError){let detail=acceptError.message;try{const payload=await acceptError.context.json();detail=payload.error||detail}catch{}throw new Error(detail)}
+    if(!accepted?.ok)throw new Error(accepted?.error||'No se pudo confirmar la invitación.');
+   }
+   await requireAdmin();history.replaceState({},document.title,location.pathname);msg.textContent='Contraseña guardada. Abriendo el administrador…';await refresh();$('setPassword').hidden=true
+  }
   catch(err){msg.textContent='No se pudo activar el acceso: '+(err?.message||'El enlace pudo vencer. Solicita una nueva invitación.')}
   finally{buttonBusy(button,false,'Guardar contraseña y entrar')}
  };
