@@ -28,7 +28,9 @@
  }
  function render(){list('products',products,'name');list('categories',cats,'name');list('promos',promos,'title');list('services',services,'title');list('projects',projects,'title');const f=$('settingsForm');Object.keys(settings).forEach(k=>{if(f.elements[k])f.elements[k].value=settings[k]??''})}
  function list(k,arr,title){
-  const el=$(k+'List');
+  const listIds={products:'productList',categories:'categoryList',promos:'promoList',services:'serviceList',projects:'projectList'};
+  const el=$(listIds[k]);
+  if(!el)throw new Error('No se encontró el contenedor de la sección '+k+'.');
   el.innerHTML=arr.length?arr.map(x=>{
    const stock=k==='products'?'<div class="stock-controls"><span>Existencia: <b>'+Number(x.stock_quantity||0)+'</b></span><button type="button" data-stock="-1:'+x.id+'" aria-label="Descontar una unidad" '+(Number(x.stock_quantity||0)<=0?'disabled':'')+'>− 1</button><button type="button" data-stock="1:'+x.id+'" aria-label="Agregar una unidad">+ 1</button></div>':'';
    return '<article class="admin-row"><img src="'+safe(x.image_url||'images/logo-cc.png')+'" alt=""><div class="grow"><b>'+safe(x[title]||'Sin nombre')+'</b><small>'+safe(x.description||'Sin descripción')+'</small><span class="row-meta">'+(x.active===false?'Oculto':'Publicado')+(k==='products'?' · '+safe(money(x.price??x.price_label)): '')+'</span>'+stock+'</div><button class="open-record" data-edit="'+k+':'+x.id+'">Abrir ficha ↗</button><button data-toggle="'+k+':'+x.id+'">'+(x.active===false?'Publicar':'Ocultar')+'</button></article>';
