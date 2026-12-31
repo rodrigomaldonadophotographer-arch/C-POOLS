@@ -122,15 +122,17 @@
  };
  $('inviteForm').onsubmit=async e=>{
   e.preventDefault();const form=e.currentTarget,button=form.querySelector('button'),msg=$('inviteMsg'),email=String(new FormData(form).get('email')||'').trim().toLowerCase();
-  buttonBusy(button,true,'Enviando invitación…');msg.textContent='Verificando tus permisos y enviando el correo desde Supabase…';
+  buttonBusy(button,true,'Generando enlace…');msg.textContent='Validando permisos y preparando un enlace seguro de invitación…';
   try{
    const {data,error}=await db.functions.invoke('cc-invite-catalog-admin',{body:{email}});
-   if(error){let detail=error.message||'No se pudo enviar la invitación.';try{const payload=await error.context.json();detail=payload.error||detail}catch{}throw new Error(detail)}
-   if(!data?.ok)throw new Error(data?.error||'Supabase no confirmó el envío.');
-   msg.textContent='Invitación enviada a '+email+'. La persona debe abrir el correo y crear su contraseña.';
+   if(error){let detail=error.message||'No se pudo generar la invitación.';try{const payload=await error.context.json();detail=payload.error||detail}catch{}throw new Error(detail)}
+   if(!data?.ok||!data?.action_link)throw new Error(data?.error||'Supabase no devolvió el enlace de invitación.');
+   const link=String(data.action_link),wa='https://wa.me/?text='+encodeURIComponent('Hola. Te comparto tu enlace privado para activar el acceso al administrador del catálogo C&C Albercas y Más. Abre el enlace y crea tu contraseña personal: '+link);
+   msg.innerHTML='<div class="invite-result"><p><b>Enlace de invitación generado para '+safe(email)+'.</b> No se envió ningún correo. Compártelo directamente con la persona.</p><textarea id="generatedInviteLink" readonly rows="3">'+safe(link)+'</textarea><div class="invite-actions"><button type="button" id="copyInviteLink" class="secondary">Copiar enlace</button><a class="secondary" href="'+safe(wa)+'" target="_blank" rel="noopener">Compartir por WhatsApp</a></div><small>El enlace es privado y de un solo uso. La persona deberá abrirlo y crear su contraseña.</small></div>';
+   $('copyInviteLink').onclick=async()=>{const field=$('generatedInviteLink');try{await navigator.clipboard.writeText(link);$('copyInviteLink').textContent='Enlace copiado'}catch{field.focus();field.select();$('copyInviteLink').textContent='Selecciona y copia el enlace'}};
    form.reset();
-  }catch(err){msg.textContent='No se pudo enviar: '+(err?.message||'Error inesperado.')}
-  finally{buttonBusy(button,false,'Enviar invitación')}
+  }catch(err){msg.textContent='No se pudo generar la invitación: '+(err?.message||'Error inesperado.')}
+  finally{buttonBusy(button,false,'Generar enlace de invitación')}
  };
  $('logout').onclick=async()=>{await db.auth.signOut();$('dashboard').hidden=true;$('setPassword').hidden=true;$('login').hidden=false;$('loginMsg').textContent='Sesión cerrada.'};
  $('editorClose').onclick=()=>$('editor').close();$('previewRefresh').onclick=previewFromForm;$('editorForm').onsubmit=e=>save(e).catch(err=>$('editorMsg').textContent=err.message);
