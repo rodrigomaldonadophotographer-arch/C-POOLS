@@ -48,3 +48,20 @@ dialog{width:min(650px,94vw);max-height:90vh;overflow:auto;padding:0;border:0;bo
 .department-card b{display:inline-flex;align-items:center;gap:18px;padding-top:12px;border-top:1px solid #ffffff70;color:var(--aqua-light);font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
 .department-card b span{font-size:15px}
 @media(max-width:680px){.departments-section{padding-top:58px;padding-bottom:68px}.department-grid{grid-template-columns:1fr;gap:13px}.department-card{min-height:245px}.department-card>div{padding:21px}.department-card h3{font-size:27px}.department-number{top:18px;left:20px}}
+
+/* Catálogos en sobrepantalla independiente */
+.department-dialog{width:min(1180px,96vw);max-height:92vh;padding:clamp(18px,3vw,34px);border-radius:12px;background:#f8faf9}
+.department-dialog::backdrop{background:#031522d9;backdrop-filter:blur(4px)}
+.department-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.department-dialog-head h2{margin:8px 0 5px;font:700 clamp(27px,4vw,40px)/1.1 var(--display);letter-spacing:-.05em;color:var(--navy)}
+.department-dialog-head p{margin:0;color:var(--muted);font-size:12px}
+.department-close{flex:0 0 auto;float:none;width:42px;height:42px;margin:0;border:1px solid var(--line);border-radius:50%;font-size:30px}
+.department-dialog .filters{margin:20px 0 16px;justify-content:flex-start}
+.department-dialog .search{margin:0 0 24px}
+.department-dialog .product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.department-dialog .product-card>img{height:170px}
+.department-service-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.department-dialog .service-card>img{height:175px}
+.department-dialog .product-info p{min-height:48px}
+@media(max-width:760px){.department-dialog .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.department-service-grid{grid-template-columns:1fr}.department-dialog .product-card>img{height:135px}.department-dialog .service-card>img{height:180px}}
+@media(max-width:420px){.department-dialog{width:96vw;max-height:94vh;padding:15px}.department-dialog .product-info{padding:10px}.department-dialog .product-info h3{font-size:12px}.department-dialog .product-info p{font-size:9px;min-height:50px}}
