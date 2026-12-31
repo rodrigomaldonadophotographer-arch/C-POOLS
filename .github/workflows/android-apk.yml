@@ -3,25 +3,6 @@ name: Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - 'index.html'
-      - 'operacion.html'
-      - 'admin.html'
-      - 'personal.html'
-      - 'css/**'
-      - 'js/**'
-      - 'images/**'
-      - 'proyectos/**'
-      - 'music/**'
-      - 'manifest.webmanifest'
-      - 'service-worker.js'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'capacitor.config.json'
-      - '.github/workflows/android-apk.yml'
 
 permissions:
   contents: read
