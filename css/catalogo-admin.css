@@ -34,3 +34,5 @@
 .invite-actions a{display:inline-flex;align-items:center;text-decoration:none}
 #inviteMsg{line-height:1.55}
 @media(max-width:650px){#inviteForm{padding:14px}.invite-actions>*{flex:1;justify-content:center;text-align:center}}
+
+.danger{background:#fff0ee!important;color:#9d2b22!important;border:1px solid #d98a82!important}.danger:hover{background:#ffe2de!important}.danger:disabled{opacity:.65;cursor:wait}
