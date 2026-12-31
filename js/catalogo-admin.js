@@ -1,6 +1,22 @@
 (()=> {
  const cfg=window.CC_CATALOGO,db=supabase.createClient(cfg.url,cfg.key),$=id=>document.getElementById(id);
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ // Mostrar/ocultar contraseñas sin alterar el valor escrito.
+ document.querySelectorAll('input[type="password"]').forEach(input=>{
+  const label=input.closest('label');
+  if(!label||label.querySelector('.password-toggle'))return;
+  const wrap=document.createElement('span');wrap.className='password-wrap';
+  input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+  const eye=document.createElement('button');eye.type='button';eye.className='password-toggle';
+  eye.setAttribute('aria-label','Mostrar contraseña');eye.setAttribute('aria-pressed','false');eye.textContent='◉';
+  eye.addEventListener('click',()=>{
+   const show=input.type==='password';input.type=show?'text':'password';
+   eye.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');
+   eye.setAttribute('aria-pressed',String(show));eye.textContent=show?'◎':'◉';
+  });
+  wrap.appendChild(eye);
+ });
+
  const money=n=>n!==null&&n!==''&&Number.isFinite(Number(n))?new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n)):'Consultar precio';
  let cats=[],products=[],promos=[],services=[],projects=[],settings={},mode='',editing=null,original={};
  const tables={products:'cc_catalog_products',categories:'cc_catalog_categories',promos:'cc_catalog_promotions',services:'cc_catalog_services',projects:'cc_catalog_projects'};
@@ -132,7 +148,7 @@
    $('copyInviteLink').onclick=async()=>{const field=$('generatedInviteLink');try{await navigator.clipboard.writeText(link);$('copyInviteLink').textContent='Enlace copiado'}catch{field.focus();field.select();$('copyInviteLink').textContent='Selecciona y copia el enlace'}};
    form.reset();
   }catch(err){msg.textContent='No se pudo generar la invitación: '+(err?.message||'Error inesperado.')}
-  finally{buttonBusy(button,false,'Generar enlace de invitación')}
+  finally{buttonBusy(button,false,'＋ Generar invitación')}
  };
  $('logout').onclick=async()=>{await db.auth.signOut();$('dashboard').hidden=true;$('setPassword').hidden=true;$('login').hidden=false;$('loginMsg').textContent='Sesión cerrada.'};
  $('editorClose').onclick=()=>$('editor').close();$('previewRefresh').onclick=previewFromForm;$('editorForm').onsubmit=e=>save(e).catch(err=>$('editorMsg').textContent=err.message);
