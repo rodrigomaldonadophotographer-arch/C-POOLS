@@ -95,7 +95,7 @@
   $('filters').innerHTML='<button class="active" data-cat="all">Todos</button>'+categories.map(c=>'<button data-cat="'+c.id+'">'+safe(c.name)+'</button>').join('');
   $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('search').value='';applyCategory(b.dataset.cat); });
   document.querySelectorAll('[data-department]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openDepartment(a.dataset.department);}));
-  document.querySelectorAll('a[href="#servicios"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openDepartment('services');}));
+  document.querySelectorAll('a[href="#servicios"]:not([data-department])').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openDepartment('services');}));
  }
  function card(p){
   return '<article class="product-card"><img src="'+safe(p.image_url||'images/logo-cc.png')+'" alt="'+safe(p.name)+'" loading="lazy"><div class="product-info"><small>'+safe(categories.find(c=>c.id===p.category_id)?.name||'C&C')+'</small><h3>'+safe(p.name)+'</h3><p>'+safe(p.description)+'</p><b>'+safe(priceText(p))+'</b><br><button data-detail="'+p.id+'">Ver información ↗</button></div></article>';
@@ -170,6 +170,8 @@
  };
  $('quoteOpen').onclick=()=>openRequest('quote','general');
  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+ document.querySelectorAll('[data-department-close]').forEach(b=>b.onclick=()=> $('departmentDialog').close());
+ $('departmentSearch').oninput=e=>{const q=e.target.value.toLowerCase();const base=products.filter(p=>currentCategoryIds?.includes(p.category_id));renderDepartmentProducts(base.filter(p=>(p.name+' '+(p.description||'')+' '+(categories.find(c=>c.id===p.category_id)?.name||'')).toLowerCase().includes(q)))};
  $('search').oninput=e=>{const q=e.target.value.toLowerCase();const base=currentCategoryIds?products.filter(p=>currentCategoryIds.includes(p.category_id)):products;renderProducts(base.filter(p=>(p.name+' '+p.description+' '+(categories.find(c=>c.id===p.category_id)?.name||'')).toLowerCase().includes(q)))};
  $('menuBtn').onclick=()=>{const nav=$('mainNav'),open=nav.classList.toggle('open');$('menuBtn').setAttribute('aria-expanded',String(open));};
  $('mainNav').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{$('mainNav').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false')}));
