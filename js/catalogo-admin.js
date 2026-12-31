@@ -26,9 +26,19 @@
   for(const [k,t] of Object.entries(tables)){const {data,error}=await withTimeout(db.from(t).select('*').order('created_at',{ascending:false}),'La carga de '+t,12000);if(error)throw error;if(k==='products')products=data||[];else if(k==='categories')cats=data||[];else if(k==='promos')promos=data||[];else if(k==='services')services=data||[];else projects=data||[]}
   const s=await withTimeout(db.from('cc_catalog_settings').select('*').eq('id',1).single(),'La carga de configuración',12000);if(s.error)throw s.error;settings=s.data;render();$('dashboard').hidden=false;$('login').hidden=true;
  }
- function render(){list('products',products,'name');list('categories',cats,'name');list('promos',promos,'title');list('services',services,'title');list('projects',projects,'title');const f=$('settingsForm');Object.keys(settings).forEach(k=>{if(f.elements[k])f.elements[k].value=settings[k]??''})}
+ function productGroup(kind){
+  const byId=id=>cats.find(c=>c.id===id)?.name?.toLowerCase()||'';
+  return products.filter(p=>{
+   const name=byId(p.category_id);
+   if(kind==='equipment')return /bomba|filtraci|control inteligente|equipo/.test(name);
+   if(kind==='accessories')return /accesorio|limpieza/.test(name);
+   if(kind==='products')return /qu[ií]mic|tratamiento|producto/.test(name)||!name;
+   return false;
+  });
+ }
+ function render(){list('products',productGroup('products'),'name');list('equipment',productGroup('equipment'),'name');list('accessories',productGroup('accessories'),'name');list('categories',cats,'name');list('promos',promos,'title');list('services',services,'title');list('projects',projects,'title');const f=$('settingsForm');Object.keys(settings).forEach(k=>{if(f.elements[k])f.elements[k].value=settings[k]??''})}
  function list(k,arr,title){
-  const listIds={products:'productList',categories:'categoryList',promos:'promoList',services:'serviceList',projects:'projectList'};
+  const listIds={products:'productList',equipment:'equipmentList',accessories:'accessoriesList',categories:'categoryList',promos:'promoList',services:'serviceList',projects:'projectList'};
   const el=$(listIds[k]);
   if(!el)throw new Error('No se encontró el contenedor de la sección '+k+'.');
   el.innerHTML=arr.length?arr.map(x=>{
@@ -156,7 +166,7 @@
  };
  $('logout').onclick=async()=>{await db.auth.signOut();$('dashboard').hidden=true;$('setPassword').hidden=true;$('login').hidden=false;$('loginMsg').textContent='Sesión cerrada.'};
  $('editorClose').onclick=()=>$('editor').close();$('deleteProduct').onclick=deleteProduct;$('previewRefresh').onclick=previewFromForm;$('editorForm').onsubmit=e=>save(e).catch(err=>$('editorMsg').textContent=err.message);
- for(const [id,k] of [['newProduct','products'],['newCategory','categories'],['newPromo','promos'],['newService','services'],['newProject','projects']])$(id).onclick=()=>edit(k);
+ for(const [id,k] of [['newProduct','products'],['newCategory','categories'],['newPromo','promos'],['newService','services'],['newProject','projects']])$(id).onclick=()=>edit(k);document.querySelectorAll('[data-new-product]').forEach(b=>b.onclick=()=>edit('products'));
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='panel-'+b.dataset.tab)});
  $('settingsForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={};for(const k of ['business_name','tagline','whatsapp','phone','email','address','about_text','quote_channel'])o[k]=f.get(k)||(k==='quote_channel'?'email':'');for(const [field,col] of [['logo','logo_url'],['cover','cover_url']]){const url=await upload(e.target.elements[field].files[0]);if(url)o[col]=url}const {error}=await db.from('cc_catalog_settings').update(o).eq('id',1);$('settingsMsg').textContent=error?error.message:'Información actualizada.';if(!error)await refresh()};
  window.addEventListener('error',e=>{const msg=$('loginMsg');if(msg)msg.textContent='Error al cargar el administrador: '+(e.message||'revisa la conexión y recarga la página.')});
