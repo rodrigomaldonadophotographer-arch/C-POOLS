@@ -14,6 +14,7 @@ on:
       - 'js/catalogo-admin.js'
       - 'js/catalogo-config.js'
       - 'images/**'
+      - 'music/**'
       - 'package.json'
       - 'capacitor.config.json'
       - '.github/workflows/android-apk.yml'
@@ -68,6 +69,7 @@ jobs:
           cp css/catalogo.css css/catalogo-admin.css www/css/
           cp js/catalogo.js js/catalogo-admin.js js/catalogo-config.js www/js/
           cp -R images www/images/
+          if [ -d music ]; then cp -R music www/music; fi
 
       - name: Crear proyecto Android
         run: npx cap add android
