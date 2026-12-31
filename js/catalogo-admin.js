@@ -53,7 +53,7 @@
  }
  async function toggle(k,id){const x=arrays()[k].find(z=>z.id===id);const {error}=await db.from(tables[k]).update({active:x.active===false}).eq('id',id);if(error)return alert(error.message);await refresh()}
  const buttonBusy=(button,busy,label)=>{if(!button)return;if(busy){button.dataset.originalText=button.textContent;button.disabled=true;button.textContent=label}else{button.disabled=false;button.textContent=button.dataset.originalText||label}};
- async function requireAdmin(){const {data,error}=await db.rpc('cc_is_catalog_admin');if(error)throw new Error('No se pudieron comprobar los permisos: '+error.message);if(data!==true)throw new Error('Esta cuenta no tiene autorización para administrar el catálogo.');return true}
+ async function requireAdmin(){const {data:userData,error:userError}=await db.auth.getUser();if(userError||!userData.user?.id)throw new Error('No se pudo verificar la sesión. Inicia sesión otra vez.');const {data:membership,error}=await db.from('cc_catalog_admins').select('user_id').eq('user_id',userData.user.id).maybeSingle();if(error)throw new Error('No se pudieron comprobar los permisos: '+error.message);if(!membership)throw new Error('Esta cuenta no tiene autorización para administrar el catálogo.');return true}
  $('loginForm').onsubmit=async e=>{
   e.preventDefault();const form=e.currentTarget,button=form.querySelector('button'),msg=$('loginMsg');
   buttonBusy(button,true,'Verificando…');msg.textContent='Conectando con Supabase…';
@@ -81,7 +81,7 @@
   if(password.length<8){msg.textContent='La contraseña debe tener al menos 8 caracteres.';return}
   if(password!==confirm){msg.textContent='Las contraseñas no coinciden.';return}
   buttonBusy(button,true,'Guardando contraseña…');msg.textContent='Guardando tu contraseña segura…';
-  try{const {error}=await db.auth.updateUser({password});if(error)throw error;const claim=await db.rpc('cc_claim_catalog_admin_invite');if(claim.error)throw claim.error;if(claim.data!==true)throw new Error('No se pudo confirmar la invitación de administrador.');await requireAdmin();history.replaceState({},document.title,location.pathname);msg.textContent='Contraseña guardada. Abriendo el administrador…';await refresh();$('setPassword').hidden=true}
+  try{const {error}=await db.auth.updateUser({password});if(error)throw error;const {data:accepted,error:acceptError}=await db.functions.invoke('cc-accept-catalog-admin-invite',{body:{}});if(acceptError){let detail=acceptError.message;try{const payload=await acceptError.context.json();detail=payload.error||detail}catch{}throw new Error(detail)}if(!accepted?.ok)throw new Error(accepted?.error||'No se pudo confirmar la invitación.');await requireAdmin();history.replaceState({},document.title,location.pathname);msg.textContent='Contraseña guardada. Abriendo el administrador…';await refresh();$('setPassword').hidden=true}
   catch(err){msg.textContent='No se pudo activar el acceso: '+(err?.message||'El enlace pudo vencer. Solicita una nueva invitación.')}
   finally{buttonBusy(button,false,'Guardar contraseña y entrar')}
  };
