@@ -11,7 +11,7 @@
      try{await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');}
      catch(primary){await load('https://unpkg.com/@supabase/supabase-js@2');}
      await load('js/catalogo-config.js?v=20261231-auth9');
-     await load('js/catalogo-admin.js?v=20261231-auth10');
+     await load('js/catalogo-admin.js?v=20261231-auth11');
      if(msg && msg.textContent==='Conectando con el administrador…') msg.textContent='';
    }catch(err){
      if(msg) msg.textContent='No se pudo conectar el panel. Revisa tu conexión e inténtalo de nuevo. Detalle: '+err.message;
