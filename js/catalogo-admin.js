@@ -91,7 +91,7 @@
    msg.textContent='Solicitud aceptada por Supabase. Si la cuenta existe, el correo llegará cuando el servicio de correo esté disponible. Revisa también Spam.';
   }catch(err){
    const detail=String(err?.message||'Error inesperado.');
-   const wait=detail.match(/after\\s+(\\d+)\\s+seconds?/i);
+   const wait=detail.match(/after\s+(\d+)\s+seconds?/i);
    if(wait)cooldown=Math.max(20,Number(wait[1]));
    msg.textContent=/security purposes|rate limit|too many requests|429/i.test(detail)
     ?'Supabase limitó los intentos. Espera '+cooldown+' segundos antes de volver a solicitarlo.'
