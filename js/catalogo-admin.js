@@ -184,6 +184,18 @@
   $('loginMsg').textContent='Comprobando sesión…';
   try{
    const {data,error}=await withTimeout(db.auth.getSession(),'La comprobación inicial de sesión',12000);if(error)throw error;
+   if(data.session&&inviteFlow&&params.get('type')==='magiclink'){
+    $('login').hidden=true;$('dashboard').hidden=true;$('setPassword').hidden=true;
+    $('loginMsg').textContent='Enlace seguro confirmado. Activando acceso…';
+    const {data:accepted,error:acceptError}=await db.functions.invoke('cc-accept-catalog-admin-invite',{body:{}});
+    if(acceptError){let detail=acceptError.message;try{const payload=await acceptError.context.json();detail=payload.error||detail}catch{}throw new Error(detail)}
+    if(!accepted?.ok)throw new Error(accepted?.error||'No se pudo confirmar la invitación.');
+    await requireAdmin();
+    history.replaceState({},document.title,location.pathname);
+    $('loginMsg').textContent='Acceso confirmado. Abriendo el administrador…';
+    await refresh();
+    return;
+   }
    if(data.session&&(inviteFlow||recoveryFlow)){
     $('login').hidden=true;$('dashboard').hidden=true;$('setPassword').hidden=false;
     $('setPassword').querySelector('h1').textContent=inviteFlow?'Activa tu acceso':'Restablece tu contraseña';
